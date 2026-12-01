@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>靈界搭檔</title>
+<style>
+:root{--bg:#0d1024;--panel:#1a1f3f;--panel2:#232a55;--line:#323a78;--ink:#eef1ff;--muted:#a2abd6;--accent:#8ab8ff;--warm:#ffcf7a;--danger:#ff7088;--ok:#7be3b0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at top,#20275a,#0a0c1b 70%);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh;line-height:1.6}
+#app{max-width:1010px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
+header h1{font-size:21px;margin:0;letter-spacing:3px}
+header h1 small{font-size:13px;color:var(--muted);letter-spacing:1px;margin-left:8px;font-weight:400}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 14px;transition:.15s}
+button:hover{background:#2f3874;border-color:#5262c4}
+button.primary{background:linear-gradient(180deg,#6f8dff,#4e63d8);border-color:#7d96ff;font-weight:700}
+button.primary:hover{filter:brightness(1.1)}
+button.on{background:#4e63d8;border-color:#8ea3ff}
+button.small{padding:4px 10px;font-size:13px;border-radius:8px}
+button.danger{border-color:#8a3348;background:#3a1a28}
+select{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+#stage{position:relative;width:100%;aspect-ratio:960/544;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.55);border:1px solid #2a3170}
+#game{width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;display:none;background:rgba(8,10,26,.78);padding:18px;overflow:auto}
+.overlay.show{display:flex}
+.overlay>.card{margin:auto}
+.card{background:rgba(26,31,63,.96);border:1px solid var(--line);border-radius:16px;padding:20px 24px;max-width:720px;width:100%;max-height:100%;overflow:auto}
+.card h2{margin:0 0 10px;font-size:22px}
+.card p{margin:6px 0;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+.center .row{justify-content:center}
+.title-big{font-size:46px;font-weight:900;letter-spacing:8px;margin:0;background:linear-gradient(180deg,#fff,#9cc0ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(140,180,255,.25)}
+.subtitle{color:var(--muted);margin:4px 0 18px}
+#ovMenu{background:transparent}
+#ovMenu .card{background:rgba(16,20,46,.72);max-width:520px;backdrop-filter:blur(3px)}
+.menu-btns{display:grid;gap:10px;margin-top:14px}
+.menu-btns button{padding:11px;font-size:17px}
+.lv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.lv{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+.lv:hover{border-color:#7d96ff}
+.lv b{display:block;font-size:22px}
+.lv .nm{font-size:13px;color:var(--muted)}
+.stars{color:var(--warm);letter-spacing:2px}
+.stars .off{color:#4a5180}
+.dialog{position:absolute;left:4%;right:4%;bottom:5%;display:none;background:rgba(12,15,38,.93);border:1px solid #5868c8;border-radius:14px;padding:14px 18px;cursor:pointer;box-shadow:0 0 30px rgba(90,120,255,.25)}
+.dialog.show{display:block}
+.dialog .who{font-weight:700;color:var(--warm);margin-bottom:4px}
+.dialog .txt{font-size:18px}
+.dialog .nxt{position:absolute;right:14px;bottom:8px;font-size:12px;color:var(--muted)}
+#controls{margin-top:10px;background:rgba(26,31,63,.7);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--muted)}
+#controls kbd,.kbd{display:inline-block;background:#2b3366;border:1px solid #4a56a8;border-bottom-width:2px;border-radius:5px;padding:0 6px;margin:0 1px;font-family:inherit;font-size:12px;color:var(--ink)}
+.page{background:rgba(26,31,63,.85);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.page h2{margin:0 0 6px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.slot{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.slot h3{margin:0 0 8px;font-size:17px}
+.slot canvas{display:block;margin:6px auto 10px;background:radial-gradient(circle,#2b3570,#151a3a);border-radius:12px}
+.slot .row{margin:6px 0}
+.res-table{width:100%;border-collapse:collapse;margin:8px 0}
+.res-table td{padding:5px 8px;border-bottom:1px solid #2c3366}
+.res-table td:first-child{color:var(--muted);width:40%}
+.titles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.badge{background:linear-gradient(180deg,#3d2f6e,#2a2152);border:1px solid #7a5ad0;border-radius:999px;padding:4px 12px;font-size:14px}
+.msg{margin-top:8px;padding:8px 12px;border-radius:10px;font-size:14px;display:none;white-space:pre-line}
+.msg.show{display:block}
+.msg.err{background:rgba(255,112,136,.12);border:1px solid #8a3348;color:#ffc1cc}
+.msg.ok{background:rgba(123,227,176,.1);border:1px solid #3f7d63;color:#c3f3dc}
+.msg.info{background:rgba(138,184,255,.1);border:1px solid #445ca8;color:#cfe0ff}
+.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.help-grid h3{margin:4px 0;font-size:16px;color:var(--warm)}
+.help-grid ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+#ending canvas{width:100%;border-radius:12px}
+#below{display:flex;gap:10px;align-items:stretch;margin-top:10px}
+#below #controls{margin-top:0;flex:1;line-height:2}
+#handCv{width:200px;height:150px;flex:none;border-radius:12px;border:2px solid rgba(156,196,255,.7);box-shadow:0 0 18px rgba(120,170,255,.3);display:none;background:#000}
+#handCv.show{display:block}
+.gest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:8px 0;font-size:14px;color:var(--muted)}
+.gest b{color:var(--ink);font-weight:700}
+.hand-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+#handBig{width:100%;border-radius:12px;background:#000;border:1px solid var(--line)}
+#handStatus{font-size:14px;margin:6px 0;color:var(--warm)}
+@media (max-width:760px){.slots,.help-grid,.hand-wrap{grid-template-columns:1fr}.lv-grid{grid-template-columns:repeat(3,1fr)}.title-big{font-size:32px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>《靈界搭檔》<small>雙角色合作闖關小遊戲</small></h1>
+    <div class="row">
+      <button class="small" id="btnHome">主選單</button>
+      <button class="small" id="btnMute">音效：開</button>
+    </div>
+  </header>
+
+  <!-- ====== 遊戲舞台 ====== -->
+  <section id="pageStage">
+    <div id="stage">
+      <canvas id="game" width="960" height="544"></canvas>
+
+      <div class="overlay show" id="ovMenu">
+        <div class="card center">
+          <p class="title-big">靈界搭檔</p>
+          <p class="subtitle">身體與靈魂，一起走回原本的自己</p>
+          <div class="row" style="justify-content:center">
+            <span style="color:var(--muted)">遊戲模式：</span>
+            <button id="modeSingle" class="on">單人（切換角色）</button>
+            <button id="modeDuo">雙人（同一台電腦）</button>
+          </div>
+          <div class="row" style="justify-content:center;margin-top:8px">
+            <span style="color:var(--muted)">幽靈操控：</span>
+            <button id="ctrlKeys" class="on">鍵盤</button>
+            <button id="ctrlHand">✋ 手勢辨識（鏡頭）</button>
+          </div>
+          <div class="menu-btns">
+            <button class="primary" id="btnStart">開始遊戲</button>
+            <button id="btnSetup">角色設定（臉與配件）</button>
+            <button id="btnHelp">操作說明</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovLevels">
+        <div class="card">
+          <h2>選擇關卡</h2>
+          <p id="lvModeTip"></p>
+          <div class="lv-grid" id="lvGrid"></div>
+          <div class="row" style="margin-top:14px;justify-content:space-between">
+            <button id="lvBack">返回</button>
+            <button id="lvCard">產生通關紀念卡</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovHelp">
+        <div class="card">
+          <h2>操作說明</h2>
+          <div class="help-grid">
+            <div>
+              <h3>單人模式（鍵盤）</h3>
+              <ul>
+                <li>移動：<span class="kbd">←</span><span class="kbd">→</span> 或 <span class="kbd">A</span><span class="kbd">D</span>，跳躍：<span class="kbd">↑</span> <span class="kbd">W</span> <span class="kbd">空白鍵</span>，從木板往下跳：<span class="kbd">↓</span> <span class="kbd">S</span></li>
+                <li>切換角色：<span class="kbd">Tab</span> 或 <span class="kbd">Q</span>，附身：<span class="kbd">E</span></li>
+                <li>表情：<span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span></li>
+              </ul>
+            </div>
+            <div>
+              <h3>雙人模式（鍵盤）</h3>
+              <ul>
+                <li>身體：<span class="kbd">A</span><span class="kbd">D</span> 移動、<span class="kbd">W</span> 跳、表情 <span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span></li>
+                <li>靈魂：<span class="kbd">←</span><span class="kbd">→</span> 移動、<span class="kbd">↑</span> 跳、<span class="kbd">Enter</span> 附身、<span class="kbd">右Shift</span> 靈視</li>
+              </ul>
+            </div>
+            <div>
+              <h3>手勢辨識模式</h3>
+              <ul>
+                <li>身體用鍵盤，靈魂用鏡頭前的手來控制</li>
+                <li>手放畫面左邊／右邊：移動；手舉高或食指朝上：跳；手放低：從木板跳下</li>
+                <li>握拳 ✊：附身；張開手掌 ✋：離開；比 YA ✌：靈界視角；比讚 👍：表情</li>
+              </ul>
+            </div>
+            <div>
+              <h3>基本規則</h3>
+              <ul>
+                <li>兩個角色都站上發光的終點才算過關</li>
+                <li>人類不能穿過藍紫色靈體牆，幽靈可以</li>
+                <li>人類怕尖刺和惡夢；幽靈怕符咒，人類碰到符咒會撕掉它</li>
+                <li>壓力板要人類或箱子壓住；靈體開關只有幽靈碰得到</li>
+              </ul>
+            </div>
+            <div>
+              <h3>機關</h3>
+              <ul>
+                <li>木板平台可以從下面跳上去，按 ↓ 從上面跳下來</li>
+                <li>角色可以跳上 2 格高的地方，3 格高就要想別的辦法</li>
+                <li>移動平台會自己來回移動，可以站上去</li>
+                <li>裂開的地板被人類踩到會崩塌，幽靈很輕不會</li>
+                <li>彈簧可以把角色彈得很高；沙漏開關只會開幾秒鐘</li>
+                <li>把箱子從高處丟到惡夢頭上可以壓扁它</li>
+              </ul>
+            </div>
+            <div>
+              <h3>其他</h3>
+              <ul>
+                <li><span class="kbd">R</span> 重來、<span class="kbd">Esc</span> 暫停、<span class="kbd">M</span> 靜音</li>
+                <li>每關三顆星：通關、收集全部記憶碎片、死亡兩次以內</li>
+              </ul>
+            </div>
+          </div>
+          <div class="row" style="margin-top:14px;justify-content:flex-end"><button id="helpBack">知道了</button></div>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovPause">
+        <div class="card center" style="max-width:360px">
+          <h2>暫停</h2>
+          <div class="menu-btns">
+            <button class="primary" id="pResume">繼續</button>
+            <button id="pRestart">重新開始這關</button>
+            <button id="pLevels">回到選關</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovResult"><div class="card" id="resultCard"></div></div>
+
+      <div class="overlay" id="ovEnding">
+        <div class="card center" id="ending" style="max-width:640px">
+          <h2>身體與靈魂，終於合而為一</h2>
+          <canvas id="endCanvas" width="600" height="300"></canvas>
+          <p>主角慢慢睜開眼睛。謝謝你們一路互相幫忙。</p>
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="endCard">下載通關紀念卡</button>
+            <button id="endBack">回到選關</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovHand">
+        <div class="card" style="max-width:820px">
+          <h2>✋ 手勢操控設定</h2>
+          <p>開啟鏡頭後，靈魂會跟著你的手移動，身體一樣用鍵盤操作。辨識全部在你的瀏覽器裡進行，畫面不會上傳到任何地方。</p>
+          <div class="hand-wrap">
+            <div>
+              <canvas id="handBig" width="320" height="240"></canvas>
+              <div id="handStatus">尚未開啟鏡頭</div>
+            </div>
+            <div>
+              <div class="gest" style="grid-template-columns:1fr">
+                <div><b>手放畫面左邊／右邊</b>　往左／往右</div>
+                <div><b>手放中間</b>　停下來</div>
+                <div><b>手舉高、或食指朝上 ☝</b>　跳</div>
+                <div><b>握拳 ✊（約 0.3 秒）</b>　附身</div>
+                <div><b>附身時移動手</b>　物件跟著上下左右移動</div>
+                <div><b>張開手掌 ✋（約 0.3 秒）</b>　離開附身</div>
+                <div><b>比 YA ✌</b>　開關靈界視角</div>
+                <div><b>比讚 👍</b>　表情泡泡「這邊！」</div>
+              </div>
+              <p style="font-size:13px">小提醒：光線充足、手離鏡頭大約 40 到 60 公分辨識最穩定。第一次使用需要網路下載辨識模型。</p>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;justify-content:space-between">
+            <button id="handBack">改回鍵盤操控</button>
+            <span class="row"><button id="handOn">開啟鏡頭</button><button class="primary" id="handGo">開始遊戲</button></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog" id="dialog"><div class="who" id="dlgWho"></div><div class="txt" id="dlgTxt"></div><div class="nxt">點一下或按 Enter 繼續</div></div>
+    </div>
+    <div id="below"><div id="controls"></div><canvas id="handCv" width="240" height="180"></canvas></div>
+  </section>
+
+  <!-- ====== 角色設定 ====== -->
+  <section id="pageSetup" class="page" hidden>
+    <h2>角色設定</h2>
+    <p style="color:var(--muted);margin:0">選一張臉和配件。幽靈會自動套上半透明的藍色濾鏡，變成「自己的靈魂」。</p>
+    <div class="slots">
+      <div class="slot">
+        <h3>玩家 1／人類（身體）</h3>
+        <canvas id="prev0" width="200" height="200"></canvas>
+        <div class="row"><span style="font-size:13px;color:var(--muted)">臉：</span><button class="small" data-pre="0,0">1</button><button class="small" data-pre="0,1">2</button><button class="small" data-pre="0,2">3</button><button class="small" data-pre="0,3">4</button><button class="small" data-pre="0,4">5</button><button class="small" data-pre="0,5">6</button></div>
+        <div class="row"><span style="font-size:13px;color:var(--muted)">配件：</span>
+          <select id="acc0"><option value="none">無</option><option value="hat">帽子</option><option value="glasses">眼鏡</option><option value="catears">貓耳</option></select></div>
+      </div>
+      <div class="slot">
+        <h3>玩家 2／幽靈（靈魂）</h3>
+        <canvas id="prev1" width="200" height="200"></canvas>
+        <div class="row"><span style="font-size:13px;color:var(--muted)">臉：</span><button class="small" id="sameBtn">跟玩家 1 一樣</button><button class="small" data-pre="1,0">1</button><button class="small" data-pre="1,1">2</button><button class="small" data-pre="1,2">3</button><button class="small" data-pre="1,3">4</button><button class="small" data-pre="1,4">5</button><button class="small" data-pre="1,5">6</button></div>
+        <div class="row"><span style="font-size:13px;color:var(--muted)">配件：</span>
+          <select id="acc1"><option value="none">無</option><option value="halo">光環</option><option value="catears">貓耳</option><option value="hood">頭巾</option></select></div>
+        <p style="font-size:13px;color:var(--muted);margin:6px 0 0">單人模式時，幽靈一律使用玩家 1 的臉（因為靈魂就是你自己）。</p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="primary" id="setupDone">完成</button></div>
+  </section>
+
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   基本設定
+   ========================================================= */
+const TS = 32, COLS = 30, ROWS = 17, W = COLS * TS, H = ROWS * TS;
+const $ = s => document.querySelector(s);
+const cv = $('#game'), ctx = cv.getContext('2d');
+const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+};
+
+/* =========================================================
+   關卡資料（每一列 30 個字元，共 17 列）
+   . 空氣  # 牆  ~ 靈體牆  h 隱藏平台  X 箱子  M 靈動石台
+   ^ 尖刺  x 符咒  a/b/c 壓力板  1/2/3 靈體開關  A/B/C 機關門
+   k 記憶碎片  H 人類出生點  G 幽靈出生點  E 終點
+   = 左右移動平台  v 上下移動平台  | 平台軌道端點  % 崩塌地板  S 彈簧
+   4/5/6 沙漏開關（限時）  Z 惡夢（巡邏敵人）  - 單向木板（可從下面跳上去）
+   ========================================================= */
+const MAPS = [
+  [
+    "##############################",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#..........................EE#",
+    "#....k............k...########",
+    "#.....................########",
+    "#...---.k........---..########",
+    "#.....................########",
+    "#.......#.....---.....########",
+    "#HG...#.#..k..........########",
+    "###########..#################",
+    "###########..#################"
+  ],
+  [
+    "##############################",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#....k........k.#",
+    "#............A...............#",
+    "#HG..........A.............EE#",
+    "#########~~#####..h..###~~~###",
+    "#............................#",
+    "#.......................---..#",
+    "#...k........................#",
+    "#....................--......#",
+    "#.........1.....^^^^^........#",
+    "##############################",
+    "##############################"
+  ],
+  [
+    "##############################",
+    "#.................#.....#....#",
+    "#.................#.....#....#",
+    "#.................#.....#....#",
+    "#.................#.....#....#",
+    "#.................#.....#...k#",
+    "#...............2.#.....#....#",
+    "#.........k.......#.....B....#",
+    "#........X........#.....B..EE#",
+    "#......########...#.....######",
+    "#......#..........#.....#....#",
+    "#....--#..........#...--#....#",
+    "#......#..........#.k...#....#",
+    "#..--..#..........A.--..#....#",
+    "#HG....#.......a..A.....#....#",
+    "##############################",
+    "##############################"
+  ],
+  [
+    "##############################",
+    "#...................#........#",
+    "#...................#........#",
+    "#...............a...#.....k..#",
+    "#..............###..#......EE#",
+    "#...................#....#####",
+    "#........k..........#........#",
+    "#...................A.--.....#",
+    "#............X......A........#",
+    "#...........##################",
+    "#...........##################",
+    "#..k........##################",
+    "#...........##################",
+    "#.---.......##################",
+    "#.HG.....MMM##################",
+    "##############################",
+    "##############################"
+  ],
+  [
+    "##############################",
+    "#........................#...#",
+    "#........................#...#",
+    "#........................#...#",
+    "#........................#...#",
+    "#..........k.............#..k#",
+    "#........................#...#",
+    "#........................A...#",
+    "#HG..|===.......|........A.EE#",
+    "######..........##%%%%##-#####",
+    "######.......................#",
+    "######.......................#",
+    "######.......................#",
+    "######...........k...........#",
+    "######.............4....S....#",
+    "######..........##############",
+    "######..........##############"
+  ],
+  [
+    "##############################",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#...............#",
+    "#............#...........k...#",
+    "#HG..X.......#.............EE#",
+    "#########..###.............###",
+    "#............#.............###",
+    "#............#...........--###",
+    "#.....k......#..k..........###",
+    "#............A.........--..###",
+    "#...Z.......aA.....^^.Z....###",
+    "##############################",
+    "##############################"
+  ],
+  [
+    "##############################",
+    "###########..................#",
+    "###########..................#",
+    "###########..................#",
+    "###########..................#",
+    "###########....k...k.........#",
+    "###########................EE#",
+    "###########...--.......###.###",
+    "###########.............x..###",
+    "#.....#.......###..h..########",
+    "#.....#.......###^^^^^########",
+    "#.....#.......################",
+    "#..k..~.......################",
+    "#.....~.......################",
+    "#HG...A.1Z.MMM################",
+    "##############################",
+    "##############################"
+  ]
+];
+
+const LEVELS = [
+  { name: '第一關　醒來', rows: MAPS[0], tether: 0,
+    hints: [{ c: 3, r: 6, t: '靈界視角：你看得到我嗎？' }],
+    intro: [
+      { who: '旁白', t: '一場意外之後，主角昏倒在路邊，靈魂離開了身體。' },
+      { who: '靈魂', t: '咦？那個躺在地上的……是我？' },
+      { who: '提示', t: { single: '←→ 或 A D 移動，↑、W 或空白鍵跳躍，按 Tab 或 Q 切換身體和靈魂。', duo: '玩家1 用 A D W 控制身體，玩家2 用 ← → ↑ 控制靈魂。', hand: '身體用鍵盤（←→ 移動、↑ 或空白鍵跳）。靈魂跟著你的手：手放左邊往左、放右邊往右、手舉高就會跳。' } },
+      { who: '提示', t: '角色可以跳上 2 格高的地方。棕色木板可以從下面直接跳上去，站在上面按 ↓ 就能跳下來。' },
+      { who: '提示', t: '一路往上爬，兩個角色都站上右上方發光的終點才能過關。粉紅色碎片是主角的記憶，記得收集！' }
+    ] },
+  { name: '第二關　靈界視角', rows: MAPS[1], tether: 0,
+    hints: [{ c: 6, r: 6, t: '靈魂可以穿過藍紫色的地板掉下去' }, { c: 15, r: 6, t: '踩著發光的踏板過去' }, { c: 19, r: 12, t: '從木板往上穿過靈體地板' }],
+    intro: [
+      { who: '身體', t: '前面的門關起來了，旁邊也沒有開關……' },
+      { who: '靈魂', t: '腳下這塊藍紫色的地板，我好像可以直接穿過去？' },
+      { who: '提示', t: '靈體牆和靈體地板只有靈魂能穿過。讓靈魂掉到下層去碰靈體開關，上層的門就會打開。' },
+      { who: '提示', t: { single: '切換到靈魂時會進入「靈界視角」，看得到身體看不到的隱藏踏板。下層有尖刺，身體千萬別掉下去。', duo: '玩家2 按 右Shift（或 \\）開關「靈界視角」，看見隱藏踏板，記得告訴玩家1 該往哪裡跳！', hand: '對鏡頭比 YA ✌ 開關「靈界視角」，看見隱藏踏板。下層有尖刺，身體千萬別掉下去。' } }
+    ] },
+  { name: '第三關　機關合作', rows: MAPS[2], tether: 0,
+    hints: [{ c: 7, r: 6, t: '把箱子從邊緣推下去' }, { c: 13, r: 4, t: '靈魂從這裡跳過去碰開關' }],
+    intro: [
+      { who: '身體', t: '上面有個箱子，下面剛好有一塊壓力板。' },
+      { who: '提示', t: '爬上中間的平台，把箱子推下去壓住下層的壓力板，下層的門就會打開。' },
+      { who: '提示', t: '右邊高台的門要靠靈魂：從平台邊緣跳起來碰空中的靈體開關。' }
+    ] },
+  { name: '第四關　附身', rows: MAPS[3], tether: 0,
+    hints: [{ c: 5, r: 9, t: '附身石台，載身體上去' }, { c: 13, r: 2, t: '把箱子放到高台的壓力板上' }],
+    intro: [
+      { who: '靈魂', t: '我推不動東西，可是……也許可以「附身」在上面？' },
+      { who: '提示', t: { single: '靈魂靠近箱子或石台時按 E 附身，再用方向鍵移動它，再按一次 E 離開。', duo: '玩家2 靠近箱子或石台時按 Enter 附身，用方向鍵移動它，再按一次 Enter 離開。', hand: '靈魂靠近箱子或石台時握拳 ✊ 就能附身，移動手來搬動它，張開手掌 ✋ 離開。' } },
+      { who: '提示', t: '先用石台把身體載到上層，再把箱子搬到高處的壓力板上。終點在更高的地方，要跳上木板才到得了。' }
+    ] },
+  { name: '第五關　時間差', rows: MAPS[4], tether: 0,
+    hints: [{ c: 7, r: 4, t: '搭移動平台過深淵' }, { c: 16, r: 12, t: '沙漏開關在下層' }, { c: 20, r: 11, t: '彈簧會把你彈回上層' }],
+    intro: [
+      { who: '身體', t: '前面是一大片深淵，還有一塊會自己移動的平台。' },
+      { who: '提示', t: '裂開的地板被身體踩到就會塌，掉到下層也沒關係，可以用彈簧彈回上層。靈魂很輕，不會踩壞它。' },
+      { who: '提示', t: '終點的門要靠下層的沙漏開關，但門只會開 5 秒。靈魂碰完開關要馬上踩彈簧回到上層，兩個人一起衝進門！' }
+    ] },
+  { name: '第六關　惡夢巡邏', rows: MAPS[5], tether: 0,
+    hints: [{ c: 5, r: 6, t: '等惡夢走到洞口正下方再推箱子' }, { c: 9, r: 11, t: '箱子推到門邊就會壓住壓力板' }],
+    intro: [
+      { who: '靈魂', t: '下面那些黑黑的東西是……惡夢？' },
+      { who: '提示', t: '惡夢會來回巡邏，身體碰到就會失敗。靈魂不怕惡夢，可以直接穿過去。' },
+      { who: '提示', t: '趁惡夢走到洞口正下方時，把箱子從洞口推下去就能壓扁它。之後再把箱子推到門邊壓住壓力板。' },
+      { who: '提示', t: '右邊還有一隻惡夢和尖刺，抓好時機跳過去，再沿著木板爬上終點。' }
+    ] },
+  { name: '第七關　牽絆', rows: MAPS[6], tether: 460,
+    hints: [{ c: 16, r: 3, t: '踏板就在中間' }, { c: 2, r: 10, t: '先幫身體開門' }],
+    intro: [
+      { who: '旁白', t: '最後一段路。身體和靈魂之間出現了一條發光的線。' },
+      { who: '靈魂', t: '如果我們離得太遠，這條線會斷掉……而且下面還有惡夢。' },
+      { who: '提示', t: '兩個角色的距離不能太遠，線變紅就要小心了。用前面學到的所有技巧，爬到最高處的終點吧！' }
+    ],
+    outro: [
+      { who: '身體', t: '終於……到了。' },
+      { who: '靈魂', t: '謝謝你一直等我。我們回家吧。' },
+      { who: '旁白', t: '光芒包住了兩個人，身體與靈魂慢慢合而為一。' }
+    ] }
+];
+
+
+/* =========================================================
+   音效（Web Audio API，不需要音檔）
+   ========================================================= */
+let actx = null, muted = store.get('lj_muted', false);
+function tone(f, dur, type = 'sine', vol = .12, slide = 0, delay = 0) {
+  if (muted) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .02);
+  } catch (e) { }
+}
+const SFX = {
+  jump: () => tone(420, .12, 'square', .05, 260),
+  gjump: () => tone(660, .22, 'sine', .07, 240),
+  land: () => tone(110, .07, 'triangle', .07),
+  collect: () => { tone(880, .1, 'sine', .1); tone(1320, .16, 'sine', .1, 0, .08); },
+  sw: () => tone(330, .18, 'triangle', .12, 330),
+  door: () => tone(160, .25, 'sawtooth', .04, -50),
+  possess: () => tone(380, .35, 'sine', .1, 520),
+  unpossess: () => tone(800, .25, 'sine', .08, -480),
+  death: () => tone(320, .55, 'sawtooth', .09, -260),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .22, 'triangle', .1, 0, i * .11)),
+  tear: () => tone(1400, .15, 'square', .04, -1100),
+  emote: () => tone(620, .08, 'sine', .06),
+  click: () => tone(500, .05, 'sine', .05),
+  plate: () => tone(240, .08, 'square', .05)
+};
+
+/* =========================================================
+   臉部圖片：上傳、拍照、預設臉、濾鏡
+   ========================================================= */
+const FACE = 128;
+function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function cropFace(src, sw, sh, mirror) {
+  const c = mk(FACE, FACE), x = c.getContext('2d'), s = Math.min(sw, sh);
+  x.save(); x.beginPath(); x.arc(FACE / 2, FACE / 2, FACE / 2, 0, 7); x.clip();
+  if (mirror) { x.translate(FACE, 0); x.scale(-1, 1); }
+  x.drawImage(src, (sw - s) / 2, (sh - s) * 0.35, s, s, 0, 0, FACE, FACE);
+  x.restore(); return c;
+}
+function presetFace(i) {
+  const P = [{ s: '#ffd8b0', h: '#3a2a20', e: '#222' }, { s: '#ffe6cc', h: '#c2603a', e: '#3b2210' }, { s: '#f0c6a0', h: '#2b3a6b', e: '#111' },
+    { s: '#ffe0c4', h: '#e8c15a', e: '#2a2a2a' }, { s: '#d9a57e', h: '#1d1d1d', e: '#111' }, { s: '#ffd9c9', h: '#b04a8a', e: '#3a1630' }][i % 6];
+  const c = mk(FACE, FACE), x = c.getContext('2d');
+  x.beginPath(); x.arc(64, 64, 64, 0, 7); x.fillStyle = P.s; x.fill();
+  x.save(); x.beginPath(); x.arc(64, 64, 64, 0, 7); x.clip();
+  x.fillStyle = P.h; x.beginPath(); x.ellipse(64, 14, 78, 44, 0, 0, 7); x.fill();
+  if (i === 1 || i === 5) { x.beginPath(); x.ellipse(12, 60, 18, 40, 0, 0, 7); x.ellipse(116, 60, 18, 40, 0, 0, 7); x.fill(); }
+  x.restore();
+  x.fillStyle = P.e;
+  for (const ex of [44, 84]) { x.beginPath(); x.arc(ex, 70, 8, 0, 7); x.fill(); }
+  x.fillStyle = '#fff'; for (const ex of [47, 87]) { x.beginPath(); x.arc(ex, 67, 3, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(255,110,110,.35)';
+  for (const ex of [30, 98]) { x.beginPath(); x.ellipse(ex, 90, 11, 7, 0, 0, 7); x.fill(); }
+  x.strokeStyle = '#6a2c2c'; x.lineWidth = 5; x.lineCap = 'round';
+  x.beginPath(); x.arc(64, 86, 13, .2 * Math.PI, .8 * Math.PI); x.stroke();
+  return c;
+}
+function tintGhost(f) {
+  const c = mk(FACE, FACE), x = c.getContext('2d');
+  x.drawImage(f, 0, 0); x.globalCompositeOperation = 'source-atop';
+  x.fillStyle = 'rgba(105,165,255,.55)'; x.fillRect(0, 0, FACE, FACE); return c;
+}
+function grayOf(f) {
+  const c = mk(FACE, FACE), x = c.getContext('2d'); x.drawImage(f, 0, 0);
+  try {
+    const d = x.getImageData(0, 0, FACE, FACE), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { const l = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; p[i] = p[i + 1] = p[i + 2] = l * .85; }
+    x.putImageData(d, 0, 0);
+  } catch (e) { }
+  return c;
+}
+
+// 玩家設定：type = preset / photo / same（只有玩家2可以 same）
+let players = store.get('lj_players2', [{ type: 'preset', preset: 0, acc: 'none' }, { type: 'same', preset: 1, acc: 'none' }]);
+const faceBase = [presetFace(0), null];
+function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
+async function rebuildFaces() {
+  for (let s = 0; s < 2; s++) { const p = players[s]; faceBase[s] = p.type === 'same' ? null : presetFace(p.preset || 0); }
+}
+function savePlayers() { store.set('lj_players2', players); }
+let F = {}; // 遊戲中使用的臉
+function buildGameFaces() {
+  const hf = faceBase[0] || presetFace(0);
+  const gb = (G.mode === 'duo' && faceBase[1]) ? faceBase[1] : hf;
+  F = { human: hf, humanGray: grayOf(hf), ghost: tintGhost(gb), ghostGray: grayOf(gb), hAcc: players[0].acc, gAcc: players[1].acc };
+}
+
+/* =========================================================
+   小工具
+   ========================================================= */
+function rr(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function ov(ax, ay, aw, ah, bx, by, bw, bh) { return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by; }
+function ovR(a, b) { return ov(a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h); }
+const GROUP_COLOR = { a: '#ffb347', b: '#6be3ff', c: '#ff7ad9' };
+const DOOR_GROUP = { A: 'a', B: 'b', C: 'c' }, SWITCH_GROUP = { '1': 'a', '2': 'b', '3': 'c', '4': 'a', '5': 'b', '6': 'c' };
+const TIMED = 300; // 沙漏開關維持 5 秒
+function fmtTime(t) { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+/* =========================================================
+   遊戲狀態
+   ========================================================= */
+const G = {
+  state: 'menu', mode: store.get('lj_mode', 'single'), ctrl: 'keys', def: null, key: '', levelIdx: -1, custom: null,
+  lvl: null, human: null, ghost: null, active: 'human', spiritToggle: false, viewT: 0,
+  time: 0, deaths: 0, stats: null, tombs: {}, parts: [], floats: [], toast: null, shake: 0,
+  dying: null, session: {}, tick: 0, winT: 0
+};
+const PH = { speed: 3.2, jump: 10, g: .5, maxFall: 11 };    // 人類：最高跳 100px（約 3 格少一點，2 格高一定跳得上去）
+const PG = { speed: 2.9, jump: 6.8, g: .25, maxFall: 3.2 };  // 幽靈：比較輕飄，最高跳約 92px
+const PGH = { ...PG, speed: 2.4, maxFall: 2.8 };             // 手勢操控時稍微放慢，比較好控制
+
+function newStats() { return { humanDeaths: 0, ghostDeaths: 0, tether: 0, push: 0, possess: 0, switches: 0, crush: 0, idle: [0, 0], emotes: [0, 0] }; }
+
+function makeChar(kind, x, y) {
+  return { kind, who: kind, x, y, w: 22, h: kind === 'human' ? 30 : 28, vx: 0, vy: 0, onGround: false, coyote: 0, jbuf: 0, sx: 1, sy: 1, walk: 0, face: 1, emote: null, possess: null, bob: Math.random() * 6 };
+}
+
+function parseLevel(def) {
+  const grid = [], L = { grid, ents: [], frags: [], plates: [], switches: [], doors: [], door: { a: false, b: false, c: false }, hs: null, gs: null, goals: [], enemies: [], crumbles: [], springs: [] };
+  for (let r = 0; r < ROWS; r++) {
+    const row = []; const src = def.rows[r] || '';
+    for (let c = 0; c < COLS; c++) {
+      let ch = src[c] || '.';
+      if (ch === 'H') { L.hs = { x: c * TS + 5, y: (r + 1) * TS - 30 }; ch = '.'; }
+      else if (ch === 'G') { L.gs = { x: c * TS + 5, y: (r + 1) * TS - 28 }; ch = '.'; }
+      else if (ch === 'X') { L.ents.push({ kind: 'box', who: 'box', x: c * TS + 1, y: (r + 1) * TS - 30, w: 30, h: 30, vy: 0, possessed: false }); ch = '.'; }
+      else if (ch === 'k') { L.frags.push({ c, r, taken: false }); ch = '.'; }
+      else if (ch === 'M' || ch === '=' || ch === 'v') {
+        if (c === 0 || (src[c - 1] !== ch)) {
+          let n = 0; while (src[c + n] === ch) n++;
+          const e = { kind: ch === 'M' ? 'lift' : 'mover', who: 'lift', x: c * TS, y: (r + 1) * TS - 16, w: n * TS, h: 16, vy: 0, possessed: false };
+          if (ch !== 'M') { e.axis = ch === '=' ? 'x' : 'y'; e.dir = ch === '=' ? 1 : -1; }
+          L.ents.push(e);
+        }
+        ch = '.';
+      }
+      else if (ch === 'Z') { L.enemies.push({ x: c * TS + 4, y: (r + 1) * TS - 24, w: 24, h: 24, dir: -1, vy: 0, alive: true, anim: Math.random() * 6 }); ch = '.'; }
+      else if (ch === '%') L.crumbles.push({ c, r, t: 0, broken: false, bt: 0 });
+      else if (ch === 'S') L.springs.push({ c, r, anim: 0 });
+      else if ('abc'.includes(ch)) L.plates.push({ c, r, g: ch, pressed: false });
+      else if ('123456'.includes(ch)) L.switches.push({ c, r, g: SWITCH_GROUP[ch], on: false, touch: false, timed: '456'.includes(ch), timer: 0 });
+      else if ('ABC'.includes(ch)) L.doors.push({ c, r, g: DOOR_GROUP[ch] });
+      else if (ch === 'E') L.goals.push({ c, r });
+      row.push(ch);
+    }
+    grid.push(row);
+  }
+  if (!L.hs) L.hs = { x: 37, y: 2 * TS - 30 };
+  if (!L.gs) L.gs = { x: 69, y: 2 * TS - 28 };
+  return L;
+}
+
+/* =========================================================
+   地形與碰撞
+   ========================================================= */
+function tileAt(c, r) {
+  if (c < 0 || c >= COLS || r < 0) return '#';
+  if (r >= ROWS) return '.';
+  return G.lvl.grid[r][c];
+}
+function crumbleAt(c, r) { return G.lvl.crumbles.find(k => k.c === c && k.r === r); }
+function solidFor(ch, who, c, r) {
+  if (ch === '#' || ch === 'h') return true;
+  if (ch === '%') { const k = crumbleAt(c, r); return !(k && k.broken); }
+  if (ch === '|') return who === 'lift';
+  if (ch === '~') return who !== 'ghost';
+  if (ch === 'A' || ch === 'B' || ch === 'C') return !G.lvl.door[DOOR_GROUP[ch]];
+  return false;
+}
+function rectHitsTiles(x, y, w, h, who) {
+  const c0 = Math.floor(x / TS), c1 = Math.floor((x + w - .001) / TS), r0 = Math.floor(y / TS), r1 = Math.floor((y + h - .001) / TS);
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (solidFor(tileAt(c, r), who, c, r)) return true;
+  return false;
+}
+// 回傳擋住 obj 的東西（'tile'、實體或角色），沒有就回傳 null
+function hitObj(obj, x, y, ignore) {
+  if (rectHitsTiles(x, y, obj.w, obj.h, obj.who)) return 'tile';
+  for (const e of G.lvl.ents) {
+    if (e === obj || (ignore && ignore.has(e))) continue;
+    if (obj.who === 'ghost') {
+      if (e.kind === 'box') continue;
+      if (ovR(obj, e)) continue; // 已經重疊就讓幽靈離開
+    }
+    if (ov(x, y, obj.w, obj.h, e.x, e.y, e.w, e.h)) return e;
+  }
+  if (obj.who === 'box' || obj.who === 'lift') {
+    const h = G.human;
+    if (!(ignore && ignore.has(h)) && ov(x, y, obj.w, obj.h, h.x, h.y, h.w, h.h)) return h;
+  }
+  return null;
+}
+function moveAxis(obj, dx, dy, ignore) {
+  const d = dx || dy, s = Math.sign(d); let rem = Math.abs(d), moved = 0, hit = false;
+  while (rem > 1e-4) {
+    const st = Math.min(1, rem), nx = obj.x + (dx ? s * st : 0), ny = obj.y + (dy ? s * st : 0);
+    let b = hitObj(obj, nx, ny, ignore);
+    if (!b && dy > 0 && oneWayHit(obj, obj.y, ny)) b = 'oneway';
+    if (b && dx && obj.who === 'human' && b.kind === 'box' && !b.possessed) {
+      const m = moveEntity(b, s * st, 0);
+      if (Math.abs(m.dx) > 0) { G.stats.push += Math.abs(m.dx); obj.pushing = 6; }
+      b = hitObj(obj, nx, ny, ignore);
+    }
+    if (b) { hit = true; break; }
+    obj.x = nx; obj.y = ny; rem -= st; moved += st;
+  }
+  return { hit, moved: moved * s };
+}
+function ridersOf(e) {
+  const list = [], cand = [G.human];
+  if (!G.ghost.possess && e.kind !== 'box') cand.push(G.ghost);
+  for (const b of G.lvl.ents) if (b !== e && b.kind === 'box' && !b.possessed) cand.push(b);
+  for (const c of cand) {
+    if (Math.abs(c.y + c.h - e.y) < 1.5 && c.x + c.w > e.x + .5 && c.x < e.x + e.w - .5) list.push(c);
+  }
+  return list;
+}
+function moveEntity(e, dx, dy) {
+  const riders = ridersOf(e), ign = new Set(riders);
+  const mx = dx ? moveAxis(e, dx, 0, ign).moved : 0;
+  const my = dy ? moveAxis(e, 0, dy, ign).moved : 0;
+  for (const r of riders) {
+    if (mx) moveAxis(r, mx, 0, new Set([e]));
+    if (my) moveAxis(r, 0, my, new Set([e]));
+  }
+  return { dx: mx, dy: my };
+}
+// 單向木板：只有從上面往下掉時才會擋住
+function oneWayHit(o, y0, y1) {
+  if (o.drop > 0 || o.who === 'lift') return false;
+  const b0 = y0 + o.h, b1 = y1 + o.h, r = Math.floor((b1 - .001) / TS), top = r * TS;
+  if (!(b0 <= top + .001 && b1 > top)) return false;
+  const c0 = Math.floor(o.x / TS), c1 = Math.floor((o.x + o.w - .001) / TS);
+  for (let c = c0; c <= c1; c++) if (tileAt(c, r) === '-') return true;
+  return false;
+}
+function grounded(o) { return !!hitObj(o, o.x, o.y + 1) || oneWayHit(o, o.y, o.y + 1); }
+
+/* =========================================================
+   輸入
+   ========================================================= */
+const keys = new Set(), pressed = new Set();
+const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Tab', 'Enter', 'Slash', 'Quote', 'ShiftRight', 'Backslash'];
+addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+  if (!$('#pageStage').hidden && GAME_KEYS.includes(e.code)) e.preventDefault();
+  if (!e.repeat) pressed.add(e.code);
+  keys.add(e.code);
+  onKeyUI(e.code);
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const K = c => keys.has(c), P = c => pressed.has(c);
+const NONE = { l: 0, r: 0, u: 0, d: 0, jump: 0, jumpHeld: 0, act: 0, emo: -1, any: 0 };
+function readInput() {
+  const emo = (a, b, c) => P(a) ? 0 : P(b) ? 1 : P(c) ? 2 : -1;
+  if (G.ctrl === 'hand') {
+    const h = {
+      l: K('ArrowLeft') || K('KeyA'), r: K('ArrowRight') || K('KeyD'), u: K('ArrowUp') || K('KeyW') || K('Space'), d: K('ArrowDown') || K('KeyS'),
+      jump: P('ArrowUp') || P('KeyW') || P('Space'), jumpHeld: K('ArrowUp') || K('KeyW') || K('Space'), act: 0, emo: emo('KeyZ', 'KeyX', 'KeyC')
+    };
+    h.any = h.l || h.r || h.u || h.d;
+    const g = handInput();
+    return { human: h, ghost: g, sw: false, spirit: g.spirit };
+  }
+  if (G.mode === 'single') {
+    const i = {
+      l: K('ArrowLeft') || K('KeyA'), r: K('ArrowRight') || K('KeyD'), u: K('ArrowUp') || K('KeyW') || K('Space'), d: K('ArrowDown') || K('KeyS'),
+      jump: P('ArrowUp') || P('KeyW') || P('Space'), jumpHeld: K('ArrowUp') || K('KeyW') || K('Space'),
+      act: P('KeyE') || P('KeyF'), emo: emo('KeyZ', 'KeyX', 'KeyC')
+    };
+    i.any = i.l || i.r || i.u || i.d;
+    const sw = P('Tab') || P('KeyQ');
+    return { human: G.active === 'human' ? i : NONE, ghost: G.active === 'ghost' ? i : NONE, sw, spirit: false };
+  }
+  const h = { l: K('KeyA'), r: K('KeyD'), u: K('KeyW'), d: K('KeyS'), jump: P('KeyW'), jumpHeld: K('KeyW'), act: 0, emo: emo('KeyZ', 'KeyX', 'KeyC') };
+  const g = { l: K('ArrowLeft'), r: K('ArrowRight'), u: K('ArrowUp'), d: K('ArrowDown'), jump: P('ArrowUp'), jumpHeld: K('ArrowUp'), act: P('Enter') || P('NumpadEnter'), emo: emo('Comma', 'Period', 'Slash') };
+  h.any = h.l || h.r || h.u || h.d; g.any = g.l || g.r || g.u || g.d;
+  return { human: h, ghost: g, sw: false, spirit: P('ShiftRight') || P('Backslash') || P('Quote') };
+}
+
+/* =========================================================
+   關卡流程
+   ========================================================= */
+function levelKey() { return G.custom ? 'c_' + G.custom.id : 'L' + G.levelIdx; }
+function startLevel(idx) {
+  G.levelIdx = idx; G.custom = null; G.def = LEVELS[idx];
+  beginPlay();
+  if (G.def.intro) showDialog(G.def.intro, () => setState('playing')); else setState('playing');
+}
+function beginPlay() {
+  showPage('stage'); hideOverlays();
+  buildGameFaces();
+  G.time = 0; G.deaths = 0; G.stats = newStats(); G.active = 'human'; G.spiritToggle = false; G.viewT = 0; G.floats = []; G.toast = null; G.shake = 0;
+  if (!G.tombs[levelKey()]) G.tombs[levelKey()] = [];
+  resetLevel(); updateControlsBar();
+}
+function resetLevel() {
+  G.lvl = parseLevel(G.def);
+  G.human = makeChar('human', G.lvl.hs.x, G.lvl.hs.y);
+  G.ghost = makeChar('ghost', G.lvl.gs.x, G.lvl.gs.y);
+  G.parts = []; G.dying = null; G.winT = 0;
+}
+function setState(s) { G.state = s; }
+
+/* =========================================================
+   每一格（1/60 秒）的更新
+   ========================================================= */
+function step() {
+  G.tick++;
+  if (G.state === 'dying') {
+    G.dying.t++; updateParticles();
+    if (G.dying.t > 80) { resetLevel(); setState('playing'); }
+    return;
+  }
+  if (G.state === 'won') { G.winT++; updateParticles(); return; }
+  if (G.state !== 'playing') { updateParticles(); return; }
+
+  G.time += 1 / 60;
+  const inp = readInput();
+  if (P('KeyR')) { resetLevel(); toast('重新開始'); return; }
+
+  if (inp.sw) { G.active = G.active === 'human' ? 'ghost' : 'human'; SFX.click(); }
+  if (inp.spirit) { G.spiritToggle = !G.spiritToggle; SFX.click(); }
+
+  // 表情泡泡
+  const EMO = ['等我！', '這邊！', '抱歉…'];
+  if (inp.human.emo >= 0) { G.human.emote = { t: EMO[inp.human.emo], life: 100 }; G.stats.emotes[0]++; SFX.emote(); }
+  if (inp.ghost.emo >= 0) { G.ghost.emote = { t: EMO[inp.ghost.emo], life: 100 }; G.stats.emotes[1]++; SFX.emote(); }
+
+  if (inp.ghost.act) togglePossess();
+
+  updateChar(G.human, inp.human);
+  if (G.ghost.possess) updatePossessed(inp.ghost); else updateChar(G.ghost, inp.ghost);
+
+  // 移動平台
+  for (const e of G.lvl.ents) {
+    if (e.kind !== 'mover') continue;
+    const sp = 1.2, m = moveEntity(e, e.axis === 'x' ? e.dir * sp : 0, e.axis === 'y' ? e.dir * sp : 0);
+    if (Math.abs(m.dx || m.dy) < sp - .01) e.dir *= -1;
+  }
+  // 箱子受重力影響（從高處掉下來可以壓扁惡夢）
+  for (const e of G.lvl.ents) {
+    if (e.kind !== 'box' || e.possessed) continue;
+    e.vy = Math.min(e.vy + .5, 10);
+    if (e.vy > 2) crushCheck(e);
+    const m = moveEntity(e, 0, e.vy);
+    if (Math.abs(m.dy) < Math.abs(e.vy) - .01) e.vy = 0;
+  }
+  updateCrumbles(); updateSprings(); updateEnemies();
+  G.lvl.ents = G.lvl.ents.filter(e => { if (e.y > H + 60) { toast('箱子掉下去了…按 R 重來'); return false; } return true; });
+
+  // 發呆時間（雙人模式稱號用）
+  if (G.mode === 'duo') { if (!inp.human.any) G.stats.idle[0]++; if (!inp.ghost.any) G.stats.idle[1]++; }
+
+  updateMechanisms();
+  checkHazards();
+  if (G.state === 'playing') checkGoal();
+
+  const want = (G.mode === 'single' && G.ctrl === 'keys' ? G.active === 'ghost' : G.spiritToggle) ? 1 : 0;
+  G.viewT += (want - G.viewT) * .09;
+  for (const c of [G.human, G.ghost]) if (c.emote && --c.emote.life <= 0) c.emote = null;
+  updateParticles();
+}
+
+function updateChar(ch, inp) {
+  const Pm = ch.kind === 'human' ? PH : (G.ctrl === 'hand' ? PGH : PG);
+  const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
+  ch.vx = dir * Pm.speed; if (dir) ch.face = dir;
+  if (inp.jump) ch.jbuf = 7; else if (ch.jbuf > 0) ch.jbuf--;
+  if (ch.onGround) ch.coyote = 6; else if (ch.coyote > 0) ch.coyote--;
+  if (ch.jbuf > 0 && ch.coyote > 0) {
+    ch.vy = -Pm.jump; ch.jbuf = 0; ch.coyote = 0; ch.onGround = false; ch.sx = .78; ch.sy = 1.25;
+    ch.kind === 'human' ? SFX.jump() : SFX.gjump();
+  }
+  if (inp.d && ch.onGround) ch.drop = 12;                 // 按 ↓ 從單向木板跳下去
+  if (ch.drop > 0) ch.drop--;
+  ch.vy = Math.min(ch.vy + Pm.g, Pm.maxFall);
+  if (ch.vx) moveAxis(ch, ch.vx, 0);
+  const pre = ch.vy, r = moveAxis(ch, 0, ch.vy);
+  if (r.hit) {
+    if (pre > 0 && pre > (ch.kind === 'human' ? 4 : 2.5)) { ch.sx = 1.3; ch.sy = .72; dust(ch.x + ch.w / 2, ch.y + ch.h, ch.kind); if (ch.kind === 'human') SFX.land(); }
+    ch.vy = 0;
+  }
+  ch.onGround = grounded(ch);
+  ch.sx += (1 - ch.sx) * .18; ch.sy += (1 - ch.sy) * .18;
+  if (dir && ch.onGround) ch.walk += .32; else ch.walk *= .9;
+  if (ch.pushing) ch.pushing--;
+  ch.bob += .06;
+}
+
+function updatePossessed(inp) {
+  const e = G.ghost.possess, sp = e.kind === 'lift' ? 2.2 : 2.4;
+  const dx = ((inp.r ? 1 : 0) - (inp.l ? 1 : 0)) * sp, dy = ((inp.d ? 1 : 0) - (inp.u ? 1 : 0)) * sp;
+  if (dx) moveEntity(e, dx, 0);
+  if (dy) moveEntity(e, 0, dy);
+  if (dy > 0 && e.kind === 'box') crushCheck(e);
+  e.vy = 0;
+  const g = G.ghost; g.x = e.x + e.w / 2 - g.w / 2; g.y = e.y + e.h / 2 - g.h / 2; g.bob += .06;
+  if (G.tick % 4 === 0) G.parts.push({ x: e.x + Math.random() * e.w, y: e.y + Math.random() * e.h, vx: 0, vy: -.6, life: 40, max: 40, col: '150,200,255', sz: 3 });
+}
+
+function ghostFree(x, y) {
+  if (rectHitsTiles(x, y, 22, 28, 'ghost')) return false;
+  for (const e of G.lvl.ents) if (e.kind !== 'box' && ov(x, y, 22, 28, e.x, e.y, e.w, e.h)) return false;
+  return true;
+}
+function togglePossess() {
+  const g = G.ghost;
+  if (g.possess) {
+    const e = g.possess; e.possessed = false; g.possess = null;
+    const cx = e.x + e.w / 2 - 11;
+    const cands = [[cx, e.y - 28.5], [cx, e.y + e.h + .5], [e.x - 23, e.y + e.h - 28], [e.x + e.w + 1, e.y + e.h - 28]];
+    if (e.kind === 'box') cands.push([e.x + 4, e.y + 1]);
+    let ok = cands.find(([x, y]) => ghostFree(x, y)) || [cx, e.y - 28.5];
+    g.x = ok[0]; g.y = ok[1]; g.vy = 0;
+    burst(e.x + e.w / 2, e.y + e.h / 2, '150,200,255', 16); SFX.unpossess(); return;
+  }
+  let best = null, bd = 1e9;
+  for (const e of G.lvl.ents) {
+    if (e.kind === 'mover') continue;
+    const dx = Math.max(e.x - (g.x + g.w), 0, g.x - (e.x + e.w)), dy = Math.max(e.y - (g.y + g.h), 0, g.y - (e.y + e.h));
+    const d = Math.hypot(dx, dy); if (d < 26 && d < bd) { bd = d; best = e; }
+  }
+  if (!best) { floatText(g.x + 11, g.y - 20, '附近沒有可以附身的東西', '#bcd4ff'); return; }
+  best.possessed = true; g.possess = best; G.stats.possess++;
+  burst(best.x + best.w / 2, best.y + best.h / 2, '150,200,255', 22); SFX.possess();
+}
+
+function updateMechanisms() {
+  const L = G.lvl, act = { a: false, b: false, c: false }, h = G.human, g = G.ghost;
+  for (const p of L.plates) {
+    const px = p.c * TS + 2, py = p.r * TS + 22, pw = 28, ph = 10;
+    let on = ov(h.x, h.y, h.w, h.h, px, py, pw, ph);
+    for (const e of L.ents) if (e.kind === 'box' && ov(e.x, e.y, e.w, e.h, px, py, pw, ph)) on = true;
+    if (on && !p.pressed) SFX.plate();
+    p.pressed = on; if (on) act[p.g] = true;
+  }
+  for (const s of L.switches) {
+    const t = !g.possess && ov(g.x, g.y, g.w, g.h, s.c * TS + 6, s.r * TS + 6, 20, 20);
+    if (t && !s.touch) {
+      if (s.timed) { s.on = true; s.timer = TIMED; } else s.on = !s.on;
+      SFX.sw(); G.stats.switches++; burst(s.c * TS + 16, s.r * TS + 16, '120,240,255', 18);
+    }
+    if (s.timed && s.on) {
+      s.timer--;
+      if (s.timer > 0 && s.timer < 120 && s.timer % 20 === 0) tone(900, .05, 'square', .04);
+      if (s.timer <= 0) { s.on = false; floatText(s.c * TS + 16, s.r * TS - 6, '時間到！', '#ffb3b3'); }
+    }
+    s.touch = t; if (s.on) act[s.g] = true;
+  }
+  for (const k of ['a', 'b', 'c']) {
+    if (act[k] === L.door[k]) continue;
+    if (!act[k] && doorOccupied(k)) continue; // 有東西卡在門裡時先不要關
+    L.door[k] = act[k]; SFX.door();
+    for (const d of L.doors) if (d.g === k) burst(d.c * TS + 16, d.r * TS + 16, '255,210,140', 5);
+  }
+  // 記憶碎片
+  for (const f of L.frags) {
+    if (f.taken) continue;
+    const fx = f.c * TS + 8, fy = f.r * TS + 8;
+    for (const c of [h, g]) {
+      if (c === g && g.possess) continue;
+      if (ov(c.x, c.y, c.w, c.h, fx, fy, 16, 16)) { f.taken = true; SFX.collect(); burst(fx + 8, fy + 8, '255,140,230', 20); floatText(fx + 8, fy - 6, '記憶碎片 +1', '#ffb3ec'); break; }
+    }
+  }
+}
+function doorOccupied(k) {
+  const objs = [G.human, ...G.lvl.ents]; if (!G.ghost.possess) objs.push(G.ghost);
+  for (const d of G.lvl.doors) if (d.g === k) for (const o of objs) if (ov(o.x, o.y, o.w, o.h, d.c * TS, d.r * TS, TS, TS)) return true;
+  return false;
+}
+
+function standsOn(o, X, Y, w) { return Math.abs(o.y + o.h - Y) < 1.6 && o.x + o.w > X + 1 && o.x < X + w - 1; }
+function updateCrumbles() {
+  for (const k of G.lvl.crumbles) {
+    const X = k.c * TS, Y = k.r * TS;
+    if (!k.broken) {
+      if (!k.t) {
+        let heavy = standsOn(G.human, X, Y, TS);
+        for (const e of G.lvl.ents) if (e.kind === 'box' && standsOn(e, X, Y, TS)) heavy = true;
+        if (heavy) { k.t = 1; tone(140, .1, 'triangle', .06); }
+      } else if (++k.t > 32) { k.broken = true; k.bt = 0; k.t = 0; burst(X + 16, Y + 10, '170,160,200', 12); tone(90, .2, 'sawtooth', .06); }
+    } else if (++k.bt > 210) {
+      const objs = [G.human, G.ghost, ...G.lvl.ents];
+      if (!objs.some(o => ov(o.x, o.y, o.w, o.h, X, Y, TS, TS))) { k.broken = false; burst(X + 16, Y + 16, '200,200,255', 6); }
+    }
+  }
+}
+function updateSprings() {
+  for (const sp of G.lvl.springs) {
+    if (sp.anim > 0) sp.anim--;
+    const X = sp.c * TS + 4, Y = sp.r * TS + 20;
+    const objs = [G.human, ...G.lvl.ents.filter(e => e.kind === 'box' && !e.possessed)];
+    if (!G.ghost.possess) objs.push(G.ghost);
+    for (const o of objs) {
+      if (o.vy < 0 || !ov(o.x, o.y, o.w, o.h, X, Y, 24, 12)) continue;
+      o.vy = o === G.human ? -15 : o === G.ghost ? -11.5 : -12;
+      if (o.coyote !== undefined) { o.coyote = 0; o.onGround = false; o.sy = 1.35; o.sx = .7; }
+      sp.anim = 12; tone(300, .25, 'sine', .1, 500);
+    }
+  }
+}
+function enemyBlocked(x, y, w, h) {
+  const c0 = Math.floor(x / TS), c1 = Math.floor((x + w - .001) / TS), r0 = Math.floor(y / TS), r1 = Math.floor((y + h - .001) / TS);
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const ch = tileAt(c, r);
+    if (solidFor(ch, 'box', c, r) || ch === 'A' || ch === 'B' || ch === 'C') return true; // 惡夢不會穿過門
+  }
+  for (const e of G.lvl.ents) if (ov(x, y, w, h, e.x, e.y, e.w, e.h)) return true;
+  return false;
+}
+function updateEnemies() {
+  const h = G.human;
+  for (const z of G.lvl.enemies) {
+    if (!z.alive) continue;
+    z.anim += .12;
+    z.vy = Math.min(z.vy + .5, 10);
+    let rem = z.vy;
+    while (rem > 0) { const st = Math.min(1, rem); if (enemyBlocked(z.x, z.y + st, z.w, z.h) || oneWayHit(z, z.y, z.y + st)) { z.vy = 0; break; } z.y += st; rem -= st; }
+    const sp = 1.1, nx = z.x + z.dir * sp;
+    const fx = z.dir > 0 ? nx + z.w + 1 : nx - 2;
+    const floor = enemyBlocked(fx, z.y + z.h + 2, 1, 1) || tileAt(Math.floor(fx / TS), Math.floor((z.y + z.h + 2) / TS)) === '-';
+    if (enemyBlocked(nx, z.y, z.w, z.h) || !floor) z.dir *= -1; else z.x = nx;
+    if (z.y > H + 20) z.alive = false;
+    if (G.state === 'playing' && ov(h.x + 3, h.y + 3, h.w - 6, h.h - 4, z.x + 3, z.y + 4, z.w - 6, z.h - 4)) die('human', 'enemy');
+  }
+}
+function crushCheck(box) {
+  for (const z of G.lvl.enemies) {
+    if (!z.alive || !ov(box.x + 2, box.y + box.h - 8, box.w - 4, 10, z.x, z.y, z.w, z.h)) continue;
+    z.alive = false; G.stats.crush++; G.shake = 6;
+    burst(z.x + 12, z.y + 12, '120,80,170', 26); floatText(z.x + 12, z.y - 10, '壓扁惡夢！', '#d7b8ff'); tone(160, .3, 'square', .08, -100);
+  }
+}
+function tilesUnder(o, fn) {
+  const c0 = Math.floor(o.x / TS), c1 = Math.floor((o.x + o.w - .001) / TS), r0 = Math.floor(o.y / TS), r1 = Math.floor((o.y + o.h - .001) / TS);
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (r >= 0 && r < ROWS && c >= 0 && c < COLS) fn(G.lvl.grid[r][c], c, r);
+}
+function checkHazards() {
+  const h = G.human, g = G.ghost;
+  let dead = null;
+  tilesUnder(h, (ch, c, r) => {
+    if (ch === '^' && ov(h.x, h.y, h.w, h.h, c * TS + 4, r * TS + 16, 24, 16)) dead = dead || ['human', 'spike'];
+    if (ch === 'x') { G.lvl.grid[r][c] = '.'; SFX.tear(); burst(c * TS + 16, r * TS + 16, '255,230,120', 24); floatText(c * TS + 16, r * TS - 4, '身體撕掉了符咒！', '#ffe07a'); }
+  });
+  if (!g.possess) tilesUnder(g, (ch, c, r) => {
+    if (ch === 'x' && ov(g.x, g.y, g.w, g.h, c * TS + 6, r * TS + 3, 20, 26)) dead = dead || ['ghost', 'talisman'];
+  });
+  if (h.y > H + 10) dead = dead || ['human', 'fall'];
+  if (g.y > H + 10) dead = dead || ['ghost', 'fall'];
+  if (!dead && G.def.tether) {
+    const d = Math.hypot(h.x - g.x, h.y - g.y);
+    if (d > G.def.tether) dead = ['tether', 'tether'];
+  }
+  if (dead) die(dead[0], dead[1]);
+}
+const QUIPS = {
+  spike: ['靈魂：你是不是又忘記看路了？', '身體：剛剛那個不算！', '靈魂：尖刺很痛欸…', '又多了一個墓碑…'],
+  talisman: ['靈魂：好燙好燙！那是符咒！', '靈魂：下次請身體先幫我撕掉…', '被符咒彈飛了！'],
+  fall: ['掉下去了…', '靈魂：你的身體很脆弱欸。', '身體：我以為跳得過去…'],
+  tether: ['牽絆線斷掉了！不要離太遠！', '靈魂：等等我啦！'],
+  enemy: ['被惡夢嚇醒了！', '靈魂：小心那團黑黑的東西！', '身體：牠剛剛轉頭了啦！']
+};
+function die(who, cause) {
+  setState('dying');
+  const v = who === 'ghost' ? G.ghost : G.human;
+  const x = v.x + v.w / 2, y = Math.min(v.y + v.h, H - 4);
+  G.dying = { who, cause, t: 0, x, y };
+  G.deaths++;
+  if (who === 'human') G.stats.humanDeaths++; else if (who === 'ghost') G.stats.ghostDeaths++; else G.stats.tether++;
+  const tb = G.tombs[levelKey()]; tb.push({ x, y: Math.min(y, H - 2), who: who === 'ghost' ? 'ghost' : 'human' }); if (tb.length > 30) tb.shift();
+  G.shake = 12; SFX.death();
+  burst(x, y - 15, who === 'ghost' ? '150,200,255' : '255,120,120', 26);
+  floatText(x, y - 50, pick(QUIPS[cause]), '#fff', 120);
+}
+function checkGoal() {
+  const inGoal = c => { const t = tileAt(Math.floor((c.x + c.w / 2) / TS), Math.floor((c.y + c.h / 2) / TS)); return t === 'E'; };
+  const h = inGoal(G.human), g = !G.ghost.possess && inGoal(G.ghost);
+  G.human.atGoal = h; G.ghost.atGoal = g;
+  if (h && g) win();
+}
+
+/* =========================================================
+   結算、稱號、紀念卡
+   ========================================================= */
+function titlesFor(s, deaths) {
+  if (G.mode === 'single') {
+    let t = '靈界新手';
+    if (deaths === 0) t = '完美搭檔';
+    else if (deaths >= 5) t = '墓碑收藏家';
+    else if (s.crush >= 1) t = '惡夢剋星';
+    else if (s.possess >= 2) t = '附身專家';
+    else if (s.push > 250) t = '搬家工人';
+    return [{ who: '你', t }];
+  }
+  let t1 = '可靠的身體', t2 = '貼心的靈魂';
+  if (s.humanDeaths > s.ghostDeaths) t1 = '豬隊友';
+  else if (s.push > 250) t1 = '搬家工人';
+  else if (s.idle[0] > s.idle[1] + 120) t1 = '最有耐心的身體';
+  if (s.ghostDeaths > s.humanDeaths) t2 = '豬隊友';
+  else if (s.crush >= 1) t2 = '惡夢剋星';
+  else if (s.possess >= 2) t2 = '附身專家';
+  else if (s.switches >= 2) t2 = '開關達人';
+  else if (s.idle[1] > s.idle[0] + 120) t2 = '最有耐心的靈魂';
+  if (s.humanDeaths === s.ghostDeaths && s.humanDeaths > 0 && t1 !== '搬家工人' && t2 !== '附身專家' && t2 !== '惡夢剋星') { t1 = '命運共同體'; t2 = '命運共同體'; }
+  return [{ who: '玩家1（身體）', t: t1 }, { who: '玩家2（靈魂）', t: t2 }];
+}
+function win() {
+  setState('won'); SFX.win();
+  for (let i = 0; i < 40; i++) burst(G.human.x + 11, G.human.y, pick(['255,220,120', '150,200,255', '255,150,230']), 1);
+  const total = G.lvl.frags.length, got = G.lvl.frags.filter(f => f.taken).length;
+  const stars = 1 + (got === total ? 1 : 0) + (G.deaths <= 2 ? 1 : 0);
+  const res = { time: G.time, deaths: G.deaths, got, total, stars, stats: G.stats, titles: titlesFor(G.stats, G.deaths), mode: G.mode };
+  if (!G.custom) {
+    G.session[G.levelIdx] = res;
+    const best = store.get('lj_best', {}), k = 'L' + G.levelIdx, b = best[k];
+    best[k] = { stars: Math.max(stars, b ? b.stars : 0), time: Math.min(G.time, b ? b.time : 1e9) };
+    store.set('lj_best', best);
+  }
+  setTimeout(() => showResult(res), 900);
+}
+function showResult(res) {
+  const st = n => '<span class="stars">' + '★'.repeat(n) + '<span class="off">' + '★'.repeat(3 - n) + '</span></span>';
+  const last = !G.custom && G.levelIdx === LEVELS.length - 1;
+  let h = `<h2>通關！ ${st(res.stars)}</h2>`;
+  h += `<table class="res-table">
+    <tr><td>通關時間</td><td>${fmtTime(res.time)}</td></tr>
+    <tr><td>死亡次數</td><td>${res.deaths}</td></tr>
+    <tr><td>記憶碎片</td><td>${res.got} / ${res.total}</td></tr>
+    <tr><td>星星條件</td><td>通關 ✓　全部碎片 ${res.got === res.total ? '✓' : '✗'}　死亡兩次以內 ${res.deaths <= 2 ? '✓' : '✗'}</td></tr></table>`;
+  h += `<div class="titles">${res.titles.map(t => `<span class="badge">${t.who}：「${t.t}」</span>`).join('')}</div>`;
+  h += `<div class="row" style="margin-top:12px">`;
+  if (last) h += `<button class="primary" id="rEnding">看結局</button><button id="rAgain">再玩一次</button>`;
+  else h += `<button class="primary" id="rNext">下一關</button><button id="rAgain">再玩一次</button><button id="rLevels">回到選關</button>`;
+  h += `</div>`;
+  $('#resultCard').innerHTML = h; showOverlay('ovResult');
+  const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = () => { SFX.click(); f(); }; };
+  on('rNext', () => startLevel(G.levelIdx + 1));
+  on('rAgain', () => startLevel(G.levelIdx));
+  on('rLevels', openLevels);
+  on('rEnding', () => { hideOverlays(); showDialog(LEVELS[LEVELS.length - 1].outro, showEnding); });
+}
+
+function drawDuoPortrait(x, cx, cy, size, t) {
+  // 合照：身體在左，靈魂在右稍微浮起來
+  const r = size / 2, hx = cx - r * .9, gx = cx + r * .9, gy = cy - 10 + Math.sin(t) * 4;
+  x.save(); x.shadowColor = 'rgba(140,190,255,.9)'; x.shadowBlur = 30; x.globalAlpha = .85;
+  x.drawImage(F.ghost, gx - r, gy - r, size, size); x.restore();
+  x.save(); x.strokeStyle = 'rgba(190,220,255,.8)'; x.lineWidth = 3; x.beginPath(); x.arc(gx, gy, r, 0, 7); x.stroke(); x.restore();
+  x.save(); x.shadowColor = 'rgba(255,210,140,.7)'; x.shadowBlur = 24; x.drawImage(F.human, hx - r, cy - r, size, size); x.restore();
+  x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(hx, cy, r, 0, 7); x.stroke();
+  drawAcc(x, F.hAcc, hx, cy, r); drawAcc(x, F.gAcc, gx, gy, r);
+}
+let endAnim = 0;
+function showEnding() {
+  showOverlay('ovEnding');
+  const c = $('#endCanvas'), x = c.getContext('2d'); const start = performance.now();
+  cancelAnimationFrame(endAnim);
+  const loop = now => {
+    const t = (now - start) / 1000;
+    const g = x.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, '#2a2f6e'); g.addColorStop(1, '#141836'); x.fillStyle = g; x.fillRect(0, 0, 600, 300);
+    for (let i = 0; i < 40; i++) { const px = (i * 97 + t * 20) % 600, py = 300 - ((i * 53 + t * 30 * (1 + i % 3)) % 300); x.fillStyle = `rgba(200,220,255,${.2 + (i % 5) * .1})`; x.beginPath(); x.arc(px, py, 1.5 + i % 3, 0, 7); x.fill(); }
+    drawDuoPortrait(x, 300, 165, 130, t * 2);
+    x.fillStyle = '#fff'; x.font = `700 20px ${FONT}`; x.textAlign = 'center'; x.fillText('合照留念', 300, 280);
+    if (!$('#ovEnding').classList.contains('show')) return;
+    endAnim = requestAnimationFrame(loop);
+  };
+  endAnim = requestAnimationFrame(loop);
+}
+function makeCard() {
+  const c = mk(900, 600), x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 900, 600); g.addColorStop(0, '#1d2358'); g.addColorStop(1, '#3a2560'); x.fillStyle = g; x.fillRect(0, 0, 900, 600);
+  for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .5})`; x.beginPath(); x.arc(Math.random() * 900, Math.random() * 600, Math.random() * 2, 0, 7); x.fill(); }
+  // 拍立得
+  x.save(); x.translate(250, 300); x.rotate(-.05);
+  x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 30; x.fillStyle = '#fbf8f0'; x.fillRect(-190, -240, 380, 470); x.shadowBlur = 0;
+  const pg = x.createLinearGradient(0, -220, 0, 120); pg.addColorStop(0, '#30407e'); pg.addColorStop(1, '#5a3f88'); x.fillStyle = pg; x.fillRect(-170, -220, 340, 340);
+  x.save(); x.beginPath(); x.rect(-170, -220, 340, 340); x.clip(); drawDuoPortrait(x, 0, -30, 130, 1); x.restore();
+  x.fillStyle = '#333'; x.font = `700 26px ${FONT}`; x.textAlign = 'center'; x.fillText('身體 ＋ 靈魂', 0, 175);
+  x.font = `16px ${FONT}`; x.fillStyle = '#777'; x.fillText(new Date().toLocaleDateString('zh-TW'), 0, 205);
+  x.restore();
+  // 文字
+  const rs = Object.values(G.session);
+  const tt = rs.reduce((a, r) => a + r.time, 0), dd = rs.reduce((a, r) => a + r.deaths, 0);
+  const gg = rs.reduce((a, r) => a + r.got, 0), tot = rs.reduce((a, r) => a + r.total, 0), ss = rs.reduce((a, r) => a + r.stars, 0);
+  const agg = newStats();
+  rs.forEach(r => { for (const k of ['humanDeaths', 'ghostDeaths', 'tether', 'push', 'possess', 'switches', 'crush']) agg[k] += r.stats[k] || 0; agg.idle[0] += r.stats.idle[0]; agg.idle[1] += r.stats.idle[1]; });
+  x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = `900 40px ${FONT}`; x.fillText('《靈界搭檔》', 480, 110);
+  x.font = `20px ${FONT}`; x.fillStyle = '#c8d2ff'; x.fillText(rs.length >= LEVELS.length ? '全部通關紀念卡' : `通關紀念卡（已完成 ${rs.length} 關）`, 484, 145);
+  const lines = [['總通關時間', fmtTime(tt)], ['總死亡次數', dd + ' 次'], ['記憶碎片', gg + ' / ' + tot], ['獲得星星', ss + ' / ' + rs.length * 3], ['遊戲模式', (G.mode === 'duo' ? '雙人' : '單人') + (G.ctrl === 'hand' ? '・手勢操控' : '')]];
+  lines.forEach((l, i) => { x.fillStyle = '#9aa6dc'; x.font = `18px ${FONT}`; x.fillText(l[0], 484, 205 + i * 42); x.fillStyle = '#fff'; x.font = `700 22px ${FONT}`; x.fillText(l[1], 640, 205 + i * 42); });
+  x.fillStyle = '#ffcf7a'; x.font = `700 20px ${FONT}`; x.fillText('獲得稱號', 484, 432);
+  titlesFor(agg, dd).forEach((t, i) => {
+    x.fillStyle = 'rgba(122,90,208,.35)'; rr(x, 484, 448 + i * 46, 360, 36, 18); x.fill();
+    x.fillStyle = '#fff'; x.font = `18px ${FONT}`; x.fillText(`${t.who}：「${t.t}」`, 500, 473 + i * 46);
+  });
+  return c;
+}
+function downloadCard() {
+  if (!Object.keys(G.session).length) { $('#lvModeTip').textContent = '先通過至少一關，才能產生紀念卡喔！'; return; }
+  buildGameFaces();
+  const c = makeCard();
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '靈界搭檔_通關紀念卡.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+}
+
+/* =========================================================
+   粒子、浮動文字
+   ========================================================= */
+function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = Math.random() * 3 + .5; G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, life: 40 + Math.random() * 25, max: 65, col, sz: 2 + Math.random() * 3 }); } }
+function dust(x, y, kind) { for (let i = 0; i < 7; i++) G.parts.push({ x: x + (Math.random() - .5) * 16, y, vx: (Math.random() - .5) * 2, vy: -Math.random() * 1.2, life: 22, max: 22, col: kind === 'human' ? '200,200,220' : '150,200,255', sz: 2 + Math.random() * 2 }); }
+function floatText(x, y, t, col = '#fff', life = 80) { G.floats.push({ x, y, t, col, life, max: life }); }
+function toast(t) { G.toast = { t, life: 150 }; }
+function updateParticles() {
+  for (const p of G.parts) { p.x += p.vx; p.y += p.vy; p.vy += .03; p.vx *= .98; p.life--; }
+  G.parts = G.parts.filter(p => p.life > 0);
+  for (const f of G.floats) { f.y -= .4; f.life--; }
+  G.floats = G.floats.filter(f => f.life > 0);
+  if (G.toast && --G.toast.life <= 0) G.toast = null;
+  if (G.shake > 0) G.shake *= .85, G.shake < .3 && (G.shake = 0);
+  if (G.viewT > .3 && Math.random() < .3) G.parts.push({ x: Math.random() * W, y: H + 5, vx: (Math.random() - .5) * .3, vy: -.6 - Math.random() * .8, life: 160, max: 160, col: '160,200,255', sz: 1.5 + Math.random() * 2, wisp: 1 });
+}
+
+/* =========================================================
+   繪圖
+   ========================================================= */
+const bg = mk(W, H);
+(function drawBg() {
+  const x = bg.getContext('2d'), g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#171c42'); g.addColorStop(.6, '#2b2453'); g.addColorStop(1, '#3a2a52'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .6})`; x.fillRect(Math.random() * W, Math.random() * H * .7, 1.5, 1.5); }
+  x.fillStyle = 'rgba(255,240,200,.9)'; x.shadowColor = '#ffe9b0'; x.shadowBlur = 40; x.beginPath(); x.arc(810, 90, 34, 0, 7); x.fill(); x.shadowBlur = 0;
+  x.fillStyle = 'rgba(23,28,66,1)'; x.beginPath(); x.arc(822, 82, 30, 0, 7); x.fill();
+  x.fillStyle = 'rgba(40,32,80,.8)'; x.beginPath(); x.moveTo(0, H);
+  for (let i = 0; i <= 12; i++) x.lineTo(i * 80, H - 140 - Math.sin(i * 1.7) * 50 - (i % 3) * 20); x.lineTo(W, H); x.fill();
+})();
+
+function drawAcc(x, acc, cx, cy, r) {
+  if (!acc || acc === 'none') return;
+  x.save();
+  if (acc === 'hat') {
+    x.fillStyle = '#2b2b3a'; x.fillRect(cx - r * 1.05, cy - r * .95, r * 2.1, r * .28);
+    x.fillRect(cx - r * .62, cy - r * 1.85, r * 1.24, r * .95);
+    x.fillStyle = '#e94f64'; x.fillRect(cx - r * .62, cy - r * 1.12, r * 1.24, r * .2);
+  } else if (acc === 'glasses') {
+    x.strokeStyle = '#1b1b1b'; x.lineWidth = Math.max(1.5, r * .13);
+    x.beginPath(); x.arc(cx - r * .38, cy - r * .02, r * .28, 0, 7); x.stroke();
+    x.beginPath(); x.arc(cx + r * .38, cy - r * .02, r * .28, 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(cx - r * .1, cy - r * .05); x.lineTo(cx + r * .1, cy - r * .05); x.stroke();
+  } else if (acc === 'catears') {
+    for (const s of [-1, 1]) {
+      x.fillStyle = '#3d3342'; x.beginPath(); x.moveTo(cx + s * r * .25, cy - r * .85); x.lineTo(cx + s * r * .95, cy - r * 1.45); x.lineTo(cx + s * r * .85, cy - r * .4); x.fill();
+      x.fillStyle = '#ffadc8'; x.beginPath(); x.moveTo(cx + s * r * .42, cy - r * .82); x.lineTo(cx + s * r * .85, cy - r * 1.2); x.lineTo(cx + s * r * .78, cy - r * .55); x.fill();
+    }
+  } else if (acc === 'halo') {
+    x.strokeStyle = '#ffe07a'; x.lineWidth = Math.max(2, r * .16); x.shadowColor = '#ffe07a'; x.shadowBlur = 10;
+    x.beginPath(); x.ellipse(cx, cy - r * 1.3, r * .75, r * .22, 0, 0, 7); x.stroke();
+  } else if (acc === 'hood') {
+    x.fillStyle = 'rgba(245,248,255,.75)'; x.beginPath(); x.arc(cx, cy, r * 1.12, Math.PI * 1.02, Math.PI * 1.98); x.quadraticCurveTo(cx, cy - r * .45, cx - r * 1.1, cy - r * .05); x.fill();
+  }
+  x.restore();
+}
+function drawHuman(x, c, face, alpha = 1) {
+  const cx = c.x + c.w / 2, foot = c.y + c.h;
+  x.save(); x.globalAlpha = alpha; x.translate(cx, foot); x.scale(c.sx, c.sy);
+  const ph = Math.sin(c.walk);
+  x.strokeStyle = '#2b2f55'; x.lineWidth = 4; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(-4, -9); x.lineTo(-4 + ph * 4, 0); x.moveTo(4, -9); x.lineTo(4 - ph * 4, 0); x.stroke();
+  x.fillStyle = '#ff9f43'; rr(x, -8, -19, 16, 12, 4); x.fill();
+  x.strokeStyle = '#ffcf9a'; x.lineWidth = 3.5;
+  const arm = c.pushing ? 1 : 0;
+  x.beginPath(); x.moveTo(-7, -16); x.lineTo(-11 + arm * 4 * c.face, -10 - ph * 2); x.moveTo(7, -16); x.lineTo(11 + arm * 4 * c.face, -10 + ph * 2); x.stroke();
+  const r = 12, hy = -28;
+  x.drawImage(face, -r, hy - r, r * 2, r * 2);
+  x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1.5; x.beginPath(); x.arc(0, hy, r, 0, 7); x.stroke();
+  drawAcc(x, F.hAcc, 0, hy, r);
+  x.restore();
+}
+function drawGhost(x, c, face, alpha = 1) {
+  const cx = c.x + c.w / 2, foot = c.y + c.h, bob = Math.sin(c.bob) * 2;
+  x.save(); x.globalAlpha = alpha; x.translate(cx, foot + bob); x.scale(c.sx, c.sy);
+  x.shadowColor = 'rgba(140,190,255,.9)'; x.shadowBlur = 14;
+  x.fillStyle = 'rgba(165,200,255,.45)';
+  x.beginPath(); x.moveTo(-11, -18); x.lineTo(-11, -2);
+  for (let i = 0; i < 4; i++) { const xx = -11 + i * 5.5; x.quadraticCurveTo(xx + 2.75, 4 + Math.sin(c.bob * 2 + i) * 2, xx + 5.5, -2); }
+  x.lineTo(11, -18); x.closePath(); x.fill();
+  x.shadowBlur = 0;
+  const r = 12, hy = -18;
+  x.globalAlpha = alpha * .88; x.drawImage(face, -r, hy - r, r * 2, r * 2);
+  x.globalAlpha = alpha; x.strokeStyle = 'rgba(190,220,255,.8)'; x.lineWidth = 1.5; x.beginPath(); x.arc(0, hy, r, 0, 7); x.stroke();
+  drawAcc(x, F.gAcc, 0, hy, r);
+  x.restore();
+}
+function drawBubble(x, cx, top, text) {
+  x.save(); x.font = `700 14px ${FONT}`; const w = x.measureText(text).width + 16, bx = cx - w / 2, by = top - 30;
+  x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, bx, by, w, 24, 10); x.fill();
+  x.beginPath(); x.moveTo(cx - 5, by + 24); x.lineTo(cx, by + 31); x.lineTo(cx + 5, by + 24); x.fill();
+  x.fillStyle = '#222'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cx, by + 12.5); x.restore();
+}
+
+// 單一格子的外觀（遊戲與編輯器共用）
+function drawTile(x, ch, c, r, t, view) {
+  const X = c * TS, Y = r * TS;
+  if (ch === '#') {
+    x.fillStyle = '#2c3157'; x.fillRect(X, Y, TS, TS);
+    x.fillStyle = '#353b69'; x.fillRect(X + 2, Y + 2, TS - 4, TS - 4);
+    x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + ((c * 7 + r * 3) % 3) * 8 + 4, Y + 10, 9, 5);
+    const up = tileAt(c, r - 1);
+    if (up !== '#' && r > 0) { x.fillStyle = '#6fd6a8'; x.fillRect(X, Y, TS, 4); x.fillStyle = '#4fb488'; x.fillRect(X, Y + 4, TS, 2); }
+  } else if (ch === '~') {
+    x.fillStyle = `rgba(150,110,255,${.32 + .3 * view})`; x.fillRect(X, Y, TS, TS);
+    x.strokeStyle = `rgba(210,190,255,${.35 + .4 * view})`; x.lineWidth = 2; x.beginPath();
+    for (let i = 0; i < 3; i++) { const yy = Y + 6 + i * 10; x.moveTo(X, yy); for (let k = 0; k <= 4; k++) x.lineTo(X + k * 8, yy + Math.sin(t * .08 + k + i + r) * 2.5); }
+    x.stroke();
+  } else if (ch === 'A' || ch === 'B' || ch === 'C') {
+    const g = DOOR_GROUP[ch], open = G.lvl.door[g];
+    if (!open) {
+      x.fillStyle = '#7a4b2a'; x.fillRect(X + 3, Y, TS - 6, TS);
+      x.strokeStyle = '#5a3418'; x.lineWidth = 2; for (let i = 1; i < 3; i++) { x.beginPath(); x.moveTo(X + 3 + i * 9, Y); x.lineTo(X + 3 + i * 9, Y + TS); x.stroke(); }
+      x.fillStyle = GROUP_COLOR[g]; x.fillRect(X + 3, Y + 13, TS - 6, 5);
+    } else {
+      x.strokeStyle = GROUP_COLOR[g]; x.globalAlpha = .45; x.setLineDash([4, 4]); x.lineWidth = 2; x.strokeRect(X + 4, Y + 1, TS - 8, TS - 2); x.setLineDash([]); x.globalAlpha = 1;
+    }
+  } else if (ch === '^') {
+    x.fillStyle = '#d4d8e6'; x.strokeStyle = '#7d8299'; x.lineWidth = 1;
+    for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(X + 2 + i * 10, Y + TS); x.lineTo(X + 7 + i * 10, Y + 14); x.lineTo(X + 12 + i * 10, Y + TS); x.closePath(); x.fill(); x.stroke(); }
+  } else if (ch === 'x') {
+    const sw = Math.sin(t * .07 + c) * 2;
+    x.save(); x.translate(X + 16, Y + 2); x.rotate(sw * .03);
+    x.shadowColor = '#ff5a5a'; x.shadowBlur = 10; x.fillStyle = '#ffe27a'; x.fillRect(-9, 0, 18, 28); x.shadowBlur = 0;
+    x.strokeStyle = '#c62828'; x.lineWidth = 2; x.beginPath(); x.moveTo(-5, 5); x.lineTo(5, 5); x.moveTo(0, 5); x.lineTo(0, 24); x.moveTo(-5, 12); x.quadraticCurveTo(0, 18, 5, 12); x.moveTo(-5, 20); x.lineTo(5, 20); x.stroke();
+    x.restore();
+  } else if ('abc'.includes(ch)) {
+    const pr = G.lvl.plates.find(p => p.c === c && p.r === r);
+    const dn = pr && pr.pressed ? 4 : 0;
+    x.fillStyle = '#555b7a'; x.fillRect(X + 2, Y + 26, TS - 4, 6);
+    x.fillStyle = GROUP_COLOR[ch]; x.fillRect(X + 4, Y + 22 + dn, TS - 8, 6 - dn * .5);
+  } else if (ch === '-') {
+    x.fillStyle = '#8a6a48'; rr(x, X, Y, TS, 9, 3); x.fill();
+    x.fillStyle = '#c99b6a'; x.fillRect(X + 2, Y + 1, TS - 4, 3);
+    x.fillStyle = 'rgba(40,25,10,.45)'; x.fillRect(X + TS - 2, Y + 2, 2, 6);
+  } else if (ch === '%') {
+    const k = crumbleAt(c, r);
+    if (k && k.broken) {
+      x.strokeStyle = 'rgba(200,190,230,.25)'; x.setLineDash([3, 4]); x.strokeRect(X + 2, Y + 2, TS - 4, 10); x.setLineDash([]);
+    } else {
+      const jig = k && k.t ? (Math.random() - .5) * 2.5 : 0;
+      x.fillStyle = '#5b5478'; x.fillRect(X + jig, Y, TS, 14); x.fillStyle = '#7a739c'; x.fillRect(X + jig, Y, TS, 4);
+      x.strokeStyle = '#2e2944'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X + 8 + jig, Y + 2); x.lineTo(X + 13 + jig, Y + 8); x.lineTo(X + 10 + jig, Y + 13); x.moveTo(X + 22 + jig, Y + 1); x.lineTo(X + 19 + jig, Y + 9); x.stroke();
+    }
+  } else if (ch === 'S') {
+    const sp = G.lvl.springs.find(q => q.c === c && q.r === r), a = sp ? sp.anim : 0, top = Y + 18 - (a > 6 ? 8 : 0);
+    x.strokeStyle = '#c9cbe0'; x.lineWidth = 2.5; x.beginPath();
+    for (let i = 0; i < 4; i++) { const yy = top + 3 + i * (TS - top + Y - 4) / 4; x.lineTo(X + (i % 2 ? 8 : 24), yy); }
+    x.stroke(); x.fillStyle = '#ff7a59'; rr(x, X + 3, top - 3, TS - 6, 6, 3); x.fill(); x.fillStyle = '#5c6080'; x.fillRect(X + 4, Y + TS - 4, TS - 8, 4);
+  } else if (ch === '|') {
+    x.fillStyle = 'rgba(200,210,255,.35)'; x.fillRect(X + 13, Y + 8, 6, TS - 8); x.beginPath(); x.arc(X + 16, Y + 8, 5, 0, 7); x.fill();
+  } else if ('123456'.includes(ch)) {
+    const sw = G.lvl.switches.find(s => s.c === c && s.r === r), on = sw && sw.on;
+    if (sw && sw.timed) { // 沙漏開關
+      const col = GROUP_COLOR[sw.g], cx = X + 16, cy = Y + 16 + Math.sin(t * .06) * 2;
+      x.save(); x.globalAlpha = .6 + .4 * Math.max(view, on ? 1 : 0); x.shadowColor = on ? '#ffe28a' : col; x.shadowBlur = on ? 20 : 8;
+      x.fillStyle = on ? '#ffe9a8' : 'rgba(230,210,150,.55)';
+      x.beginPath(); x.moveTo(cx - 8, cy - 11); x.lineTo(cx + 8, cy - 11); x.lineTo(cx, cy); x.lineTo(cx + 8, cy + 11); x.lineTo(cx - 8, cy + 11); x.lineTo(cx, cy); x.closePath(); x.fill();
+      x.shadowBlur = 0; x.strokeStyle = col; x.lineWidth = 3;
+      if (on) { x.beginPath(); x.arc(cx, cy, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * sw.timer / TIMED); x.stroke(); }
+      else { x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 14, 0, 7); x.stroke(); }
+      x.restore(); return;
+    }
+    const col = GROUP_COLOR[SWITCH_GROUP[ch]];
+    x.save(); x.globalAlpha = .55 + .45 * Math.max(view, on ? 1 : 0);
+    x.shadowColor = on ? '#7ff' : col; x.shadowBlur = on ? 22 : 10;
+    x.fillStyle = on ? '#bfffff' : 'rgba(120,200,230,.55)'; x.beginPath(); x.arc(X + 16, Y + 16 + Math.sin(t * .06) * 2, 9, 0, 7); x.fill();
+    x.shadowBlur = 0; x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.arc(X + 16, Y + 16 + Math.sin(t * .06) * 2, 12, 0, 7); x.stroke();
+    x.restore();
+  } else if (ch === 'E') {
+    const pulse = .6 + Math.sin(t * .08) * .2;
+    const g = x.createRadialGradient(X + 16, Y + 18, 2, X + 16, Y + 18, 26); g.addColorStop(0, `rgba(255,240,180,${pulse})`); g.addColorStop(1, 'rgba(255,200,120,0)');
+    x.fillStyle = g; x.fillRect(X - 10, Y - 10, TS + 20, TS + 20);
+    x.strokeStyle = `rgba(255,230,160,${pulse + .2})`; x.lineWidth = 2; x.beginPath(); x.ellipse(X + 16, Y + 16, 11, 15, 0, 0, 7); x.stroke();
+  } else if (ch === 'h') {
+    const a = view;
+    if (a > .02) {
+      x.save(); x.globalAlpha = a; x.shadowColor = '#c9a8ff'; x.shadowBlur = 14;
+      x.fillStyle = 'rgba(190,150,255,.4)'; x.fillRect(X + 1, Y + 1, TS - 2, TS - 2);
+      x.setLineDash([5, 4]); x.strokeStyle = '#e1ccff'; x.lineWidth = 2; x.strokeRect(X + 2, Y + 2, TS - 4, TS - 4); x.setLineDash([]); x.restore();
+    }
+  }
+}
+function drawBox(x, e, poss) {
+  x.save();
+  if (poss) { x.shadowColor = '#8ec0ff'; x.shadowBlur = 18; }
+  x.fillStyle = '#b07a42'; x.fillRect(e.x, e.y, e.w, e.h); x.shadowBlur = 0;
+  x.strokeStyle = '#6d4520'; x.lineWidth = 2; x.strokeRect(e.x + 1, e.y + 1, e.w - 2, e.h - 2);
+  x.beginPath(); x.moveTo(e.x + 3, e.y + 3); x.lineTo(e.x + e.w - 3, e.y + e.h - 3); x.moveTo(e.x + e.w - 3, e.y + 3); x.lineTo(e.x + 3, e.y + e.h - 3); x.stroke();
+  if (poss) { x.globalAlpha = .9; x.drawImage(F.ghost, e.x + 4, e.y + 4, e.w - 8, e.h - 8); x.globalAlpha = .3; x.fillStyle = '#9cc4ff'; x.fillRect(e.x, e.y, e.w, e.h); }
+  x.restore();
+}
+function drawLift(x, e, poss, t) {
+  x.save();
+  if (poss) { x.shadowColor = '#8ec0ff'; x.shadowBlur = 20; }
+  x.fillStyle = '#7d86a8'; rr(x, e.x, e.y, e.w, e.h, 4); x.fill(); x.shadowBlur = 0;
+  x.fillStyle = '#5d6585'; x.fillRect(e.x + 3, e.y + e.h - 5, e.w - 6, 3);
+  x.fillStyle = poss ? '#bfe0ff' : 'rgba(170,210,255,.6)';
+  for (let i = 0; i < e.w / 16 - 1; i++) { x.beginPath(); x.arc(e.x + 16 + i * 16, e.y + 6, 2.2, 0, 7); x.fill(); }
+  if (poss) { x.globalAlpha = .95; x.drawImage(F.ghost, e.x + e.w / 2 - 14, e.y - 6, 28, 28); }
+  x.restore();
+}
+function drawMover(x, e, t) {
+  x.save(); x.shadowColor = 'rgba(255,214,140,.6)'; x.shadowBlur = 10;
+  x.fillStyle = '#a9865a'; rr(x, e.x, e.y, e.w, e.h, 5); x.fill(); x.shadowBlur = 0;
+  x.fillStyle = '#ffd68c'; x.fillRect(e.x + 4, e.y + 3, e.w - 8, 3);
+  x.fillStyle = 'rgba(80,50,20,.5)';
+  for (let i = 8; i < e.w - 4; i += 12) x.fillRect(e.x + i, e.y + 8, 6, 4);
+  x.restore();
+}
+function drawEnemy(x, z) {
+  const cx = z.x + z.w / 2, by = z.y + z.h, wob = Math.sin(z.anim) * 2;
+  x.save(); x.shadowColor = 'rgba(170,80,255,.7)'; x.shadowBlur = 14;
+  x.fillStyle = '#2b1740'; x.beginPath(); x.moveTo(z.x, by);
+  x.quadraticCurveTo(z.x - 2, z.y + 4 + wob, cx, z.y + wob); x.quadraticCurveTo(z.x + z.w + 2, z.y + 4 - wob, z.x + z.w, by);
+  for (let i = 3; i >= 0; i--) x.lineTo(z.x + i * z.w / 4 + z.w / 8, by - (i % 2 ? 4 : 0) + Math.sin(z.anim * 2 + i));
+  x.closePath(); x.fill(); x.shadowBlur = 0;
+  x.fillStyle = '#ff4f6e'; const ex = z.dir * 2;
+  x.beginPath(); x.arc(cx - 5 + ex, z.y + 11 + wob, 3, 0, 7); x.arc(cx + 5 + ex, z.y + 11 + wob, 3, 0, 7); x.fill();
+  x.strokeStyle = '#ff4f6e'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - 9 + ex, z.y + 6 + wob); x.lineTo(cx - 3 + ex, z.y + 8 + wob); x.moveTo(cx + 9 + ex, z.y + 6 + wob); x.lineTo(cx + 3 + ex, z.y + 8 + wob); x.stroke();
+  x.restore();
+}
+function drawFrag(x, c, r, t) {
+  const X = c * TS + 16, Y = r * TS + 16 + Math.sin(t * .07 + c) * 3;
+  x.save(); x.shadowColor = '#ff8be0'; x.shadowBlur = 14; x.fillStyle = '#ffb3ec';
+  x.beginPath(); x.moveTo(X, Y - 9); x.lineTo(X + 7, Y); x.lineTo(X, Y + 9); x.lineTo(X - 7, Y); x.closePath(); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.moveTo(X, Y - 5); x.lineTo(X + 3, Y); x.lineTo(X, Y + 1); x.lineTo(X - 3, Y); x.fill(); x.restore();
+}
+function drawTomb(x, tb) {
+  const X = tb.x - 8, Y = tb.y - 18;
+  x.save(); x.globalAlpha = .75;
+  x.fillStyle = tb.who === 'ghost' ? '#7b8fc4' : '#8a8fa3'; x.beginPath(); x.moveTo(X, Y + 18); x.lineTo(X, Y + 7); x.arc(X + 8, Y + 7, 8, Math.PI, 0); x.lineTo(X + 16, Y + 18); x.fill();
+  x.drawImage(tb.who === 'ghost' ? F.ghostGray : F.humanGray, X + 3, Y + 2, 10, 10);
+  x.restore();
+}
+
+function render() {
+  const t = G.tick;
+  ctx.save();
+  if (G.shake) ctx.translate((Math.random() - .5) * G.shake, (Math.random() - .5) * G.shake);
+  ctx.drawImage(bg, 0, 0);
+  if (!G.lvl || G.state === 'menu') { renderMenuScene(t); ctx.restore(); return; }
+  const L = G.lvl, v = G.viewT;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const ch = L.grid[r][c]; if (ch !== '.' && ch !== 'h') drawTile(ctx, ch, c, r, t, v); }
+  for (const tb of G.tombs[levelKey()] || []) drawTomb(ctx, tb);
+  for (const f of L.frags) if (!f.taken) drawFrag(ctx, f.c, f.r, t);
+  for (const e of L.ents) e.kind === 'box' ? drawBox(ctx, e, e.possessed) : e.kind === 'mover' ? drawMover(ctx, e, t) : drawLift(ctx, e, e.possessed, t);
+  for (const z of L.enemies) if (z.alive) drawEnemy(ctx, z);
+
+  // 牽絆線
+  if (G.def.tether) {
+    const h = G.human, g = G.ghost, d = Math.hypot(h.x - g.x, h.y - g.y), k = Math.min(1, d / G.def.tether);
+    ctx.save(); ctx.strokeStyle = `rgba(${Math.round(120 + 135 * k)},${Math.round(230 - 180 * k)},${Math.round(255 - 170 * k)},${.5 + .4 * k})`;
+    ctx.lineWidth = 2 + k * 2; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -t;
+    ctx.beginPath(); ctx.moveTo(h.x + 11, h.y + 10); ctx.quadraticCurveTo((h.x + g.x) / 2 + 11, (h.y + g.y) / 2 + 30 * (1 - k), g.x + 11, g.y + 10); ctx.stroke(); ctx.restore();
+    if (k > .8 && G.state === 'playing') { ctx.fillStyle = '#ff8fa0'; ctx.font = `700 14px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('太遠了！', (h.x + g.x) / 2 + 11, (h.y + g.y) / 2 - 10); }
+  }
+
+  // 角色
+  const d = G.dying;
+  if (!(d && d.who === 'human')) drawHuman(ctx, G.human, F.human);
+  if (!G.ghost.possess && !(d && d.who === 'ghost')) drawGhost(ctx, G.ghost, F.ghost, G.mode === 'single' && G.ctrl === 'keys' && G.active !== 'ghost' ? .75 : 1);
+  if (d) drawDeath(d);
+
+  // 等待搭檔
+  for (const c of [G.human, G.ghost]) if (c.atGoal && G.state === 'playing') { ctx.fillStyle = '#ffe9b0'; ctx.font = `13px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('等待搭檔…', c.x + 11, c.y - 22); }
+
+  // 靈界視角
+  if (v > .01) {
+    ctx.fillStyle = `rgba(25,55,165,${.32 * v})`; ctx.fillRect(0, 0, W, H);
+    const vg = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .9); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(5,10,40,${.55 * v})`);
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (L.grid[r][c] === 'h') drawTile(ctx, 'h', c, r, t, v);
+    ctx.save(); ctx.globalAlpha = v; ctx.font = `700 15px ${FONT}`; ctx.textAlign = 'left';
+    for (const hn of G.def.hints || []) { ctx.fillStyle = 'rgba(10,20,60,.6)'; const w = ctx.measureText(hn.t).width + 14; rr(ctx, hn.c * TS - 4, hn.r * TS - 2, w, 24, 8); ctx.fill(); ctx.fillStyle = '#cfe2ff'; ctx.fillText(hn.t, hn.c * TS + 3, hn.r * TS + 15); }
+    ctx.restore();
+  }
+
+  // 被選中的角色標示（單人）
+  if (G.mode === 'single' && G.ctrl === 'keys' && G.state === 'playing') {
+    const c = G.active === 'human' ? G.human : G.ghost;
+    const cx = c.x + c.w / 2, top = c.y - 34 + Math.sin(t * .1) * 2;
+    ctx.fillStyle = G.active === 'human' ? '#ffcf7a' : '#9cc4ff'; ctx.beginPath(); ctx.moveTo(cx - 5, top - 6); ctx.lineTo(cx + 5, top - 6); ctx.lineTo(cx, top); ctx.fill();
+  }
+  for (const c of [G.human, G.ghost]) if (c.emote) drawBubble(ctx, c.x + 11, c.y - 22, c.emote.t);
+
+  // 粒子
+  for (const p of G.parts) { ctx.fillStyle = `rgba(${p.col},${Math.min(1, p.life / p.max) * (p.wisp ? .55 * G.viewT : 1)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, 7); ctx.fill(); }
+  ctx.textAlign = 'center';
+  for (const f of G.floats) { ctx.globalAlpha = Math.min(1, f.life / 30); ctx.font = `700 15px ${FONT}`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,12,30,.85)'; ctx.strokeText(f.t, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.t, f.x, f.y); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  drawHUD();
+}
+function drawDeath(d) {
+  const k = d.t / 80;
+  if (d.who === 'ghost') {
+    drawGhost(ctx, G.ghost, F.ghostGray, Math.max(0, 1 - k * 1.3));
+  } else {
+    const h = G.human;
+    ctx.save(); ctx.translate(h.x + 11, h.y + 30); ctx.rotate(Math.min(1, k * 3) * 1.4); ctx.translate(-(h.x + 11), -(h.y + 30));
+    drawHuman(ctx, h, F.humanGray, 1); ctx.restore();
+    // 靈魂飄出來
+    const gx = d.x, gy = d.y - 40 - k * 70;
+    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k) * .85; ctx.shadowColor = '#9cc4ff'; ctx.shadowBlur = 20;
+    ctx.drawImage(F.ghost, gx - 14 + Math.sin(k * 12) * 4, gy - 14, 28, 28); ctx.restore();
+  }
+}
+function drawHUD() {
+  const L = G.lvl;
+  ctx.save(); ctx.fillStyle = 'rgba(8,10,28,.62)'; rr(ctx, 8, 8, 470, 34, 10); ctx.fill();
+  ctx.font = `700 15px ${FONT}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const got = L.frags.filter(f => f.taken).length;
+  ctx.fillText(G.def.name, 20, 25);
+  ctx.font = `14px ${FONT}`; ctx.fillStyle = '#c8d2ff';
+  ctx.fillText(`⏱ ${fmtTime(G.time)}　💀 ${G.deaths}　💗 ${got}/${L.frags.length}`, 210, 25);
+  const right = G.ctrl === 'hand' ? `身體：鍵盤　靈魂：手勢${HS.present ? ' ✋' : '（看不到手）'}${G.spiritToggle ? '・靈視' : ''}`
+    : G.mode === 'single' ? `操作中：${G.active === 'human' ? '身體（人類）' : '靈魂（幽靈）'}` : `雙人模式${G.spiritToggle ? '・靈界視角' : ''}`;
+  ctx.font = `700 14px ${FONT}`; const rw = ctx.measureText(right).width + 24;
+  ctx.fillStyle = 'rgba(8,10,28,.62)'; rr(ctx, W - rw - 8, 8, rw, 34, 10); ctx.fill();
+  ctx.fillStyle = G.ctrl === 'hand' ? (HS.present ? '#9cc4ff' : '#ff9aa8') : G.mode === 'single' && G.active === 'ghost' ? '#9cc4ff' : '#ffcf7a'; ctx.textAlign = 'right'; ctx.fillText(right, W - 20, 25);
+  if (G.toast) { ctx.globalAlpha = Math.min(1, G.toast.life / 30); ctx.font = `700 16px ${FONT}`; ctx.textAlign = 'center'; const w = ctx.measureText(G.toast.t).width + 30; ctx.fillStyle = 'rgba(8,10,28,.8)'; rr(ctx, W / 2 - w / 2, 54, w, 32, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(G.toast.t, W / 2, 70); }
+  ctx.restore();
+}
+function renderMenuScene(t) {
+  if (!F.human) buildGameFaces();
+  ctx.fillStyle = 'rgba(25,55,165,.18)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#2c3157'; ctx.fillRect(0, H - 64, W, 64); ctx.fillStyle = '#6fd6a8'; ctx.fillRect(0, H - 64, W, 4);
+  const h = { x: 140, y: H - 94, w: 22, h: 30, sx: 1, sy: 1, walk: t * .05, face: 1 };
+  const g = { x: 820, y: H - 120 + Math.sin(t * .03) * 8, w: 22, h: 28, sx: 1, sy: 1, bob: t * .05 };
+  drawHuman(ctx, h, F.human); drawGhost(ctx, g, F.ghost);
+  for (const p of G.parts) { ctx.fillStyle = `rgba(${p.col},${p.life / p.max * .6})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, 7); ctx.fill(); }
+  if (Math.random() < .25) G.parts.push({ x: Math.random() * W, y: H, vx: 0, vy: -.5 - Math.random(), life: 200, max: 200, col: '160,200,255', sz: 1 + Math.random() * 2 });
+  for (const p of G.parts) { p.y += p.vy; p.life--; } G.parts = G.parts.filter(p => p.life > 0);
+}
+
+/* =========================================================
+   主迴圈（固定 60 FPS 更新）
+   ========================================================= */
+let last = performance.now(), acc = 0;
+function frame(now) {
+  acc += Math.min(100, now - last); last = now;
+  while (acc >= 1000 / 60) { step(); pressed.clear(); acc -= 1000 / 60; }
+  if (!$('#pageStage').hidden) render();
+  requestAnimationFrame(frame);
+}
+
+/* =========================================================
+   介面：頁面、對話、選單
+   ========================================================= */
+function showPage(p) {
+  $('#pageStage').hidden = p !== 'stage'; $('#pageSetup').hidden = p !== 'setup';
+  if (p === 'setup') drawPreviews();
+}
+function hideOverlays() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show')); }
+function showOverlay(id) { hideOverlays(); $('#' + id).classList.add('show'); }
+let dlg = null;
+function showDialog(lines, done) {
+  setState('dialog'); dlg = { lines, i: 0, done }; renderDialog(); $('#dialog').classList.add('show');
+}
+function renderDialog() {
+  const l = dlg.lines[dlg.i], txt = typeof l.t === 'string' ? l.t : (G.ctrl === 'hand' && l.t.hand) ? l.t.hand : (l.t[G.mode] || l.t.single);
+  $('#dlgWho').textContent = l.who; $('#dlgTxt').textContent = txt;
+  $('#dlgWho').style.color = l.who === '靈魂' ? '#9cc4ff' : l.who === '身體' ? '#ffcf7a' : l.who === '提示' ? '#7be3b0' : '#e0c3ff';
+}
+function advanceDialog() {
+  if (!dlg) return; SFX.click(); dlg.i++;
+  if (dlg.i >= dlg.lines.length) { $('#dialog').classList.remove('show'); const d = dlg.done; dlg = null; keys.clear(); pressed.clear(); d && d(); }
+  else renderDialog();
+}
+$('#dialog').onclick = advanceDialog;
+function onKeyUI(code) {
+  if ($('#pageStage').hidden) return;
+  if (dlg && (code === 'Enter' || code === 'Space' || code === 'NumpadEnter')) { setTimeout(advanceDialog, 0); return; }
+  if (code === 'Escape') {
+    if (G.state === 'playing') { setState('paused'); showOverlay('ovPause'); }
+    else if (G.state === 'paused') { hideOverlays(); setState('playing'); }
+  }
+  if (code === 'KeyM') toggleMute();
+}
+function updateControlsBar() {
+  if (G.ctrl === 'hand') { $('#controls').innerHTML = '身體：<kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd> 移動 <kbd>↑</kbd>/<kbd>空白</kbd> 跳 <kbd>↓</kbd> 下跳　｜　靈魂：手放左右移動、手舉高跳、手放低下跳、✊ 附身、✋ 離開、✌ 靈視、👍 表情　｜　<kbd>R</kbd> 重來 <kbd>Esc</kbd> 暫停'; return; }
+  $('#controls').innerHTML = G.mode === 'single'
+    ? '移動 <kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd>　跳 <kbd>↑</kbd>/<kbd>W</kbd>/<kbd>空白</kbd>　下跳 <kbd>↓</kbd>　切換角色 <kbd>Tab</kbd>/<kbd>Q</kbd>　附身 <kbd>E</kbd>　表情 <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>　重來 <kbd>R</kbd>　暫停 <kbd>Esc</kbd>'
+    : '身體：<kbd>A</kbd><kbd>D</kbd> 移動 <kbd>W</kbd> 跳 <kbd>S</kbd> 下跳 表情 <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>　｜　靈魂：<kbd>←</kbd><kbd>→</kbd> 移動 <kbd>↑</kbd> 跳 <kbd>Enter</kbd> 附身 <kbd>右Shift</kbd> 靈視 表情 <kbd>,</kbd><kbd>.</kbd><kbd>/</kbd>　｜　<kbd>R</kbd> 重來 <kbd>Esc</kbd> 暫停';
+}
+function setMode(m) { G.mode = m; store.set('lj_mode', m); $('#modeSingle').classList.toggle('on', m === 'single'); $('#modeDuo').classList.toggle('on', m === 'duo'); updateControlsBar(); buildGameFaces(); }
+function goMenu() { showPage('stage'); G.state = 'menu'; G.lvl = null; G.parts = []; dlg = null; $('#dialog').classList.remove('show'); showOverlay('ovMenu'); buildGameFaces(); }
+function openLevels() {
+  showPage('stage'); G.state = 'menu'; G.lvl = null; buildGameFaces();
+  const best = store.get('lj_best', {});
+  $('#lvModeTip').textContent = `目前模式：${G.mode === 'duo' ? '雙人（同一台電腦）' : '單人（切換角色）'}・靈魂用${G.ctrl === 'hand' ? '手勢操控' : '鍵盤操控'}，可以在主選單切換。`;
+  $('#lvGrid').innerHTML = LEVELS.map((l, i) => {
+    const b = best['L' + i], s = b ? b.stars : 0;
+    return `<div class="lv" data-lv="${i}"><b>${i + 1}</b><div class="nm">${l.name.split('　')[1]}</div><div class="stars">${'★'.repeat(s)}<span class="off">${'★'.repeat(3 - s)}</span></div><div class="nm">${b ? '最佳 ' + fmtTime(b.time) : '尚未通關'}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.lv').forEach(el => el.onclick = () => { SFX.click(); startLevel(+el.dataset.lv); });
+  showOverlay('ovLevels');
+}
+function toggleMute() { muted = !muted; store.set('lj_muted', muted); $('#btnMute').textContent = '音效：' + (muted ? '關' : '開'); }
+
+$('#modeSingle').onclick = () => { SFX.click(); setMode('single'); };
+$('#modeDuo').onclick = () => { SFX.click(); setMode('duo'); };
+$('#btnStart').onclick = () => { SFX.click(); if (G.ctrl === 'hand' && !HS.ready) { showOverlay('ovHand'); setHandStatus('手勢模式要先開啟鏡頭，或按「改回鍵盤操控」'); return; } openLevels(); };
+$('#btnSetup').onclick = () => { SFX.click(); showPage('setup'); };
+$('#btnHelp').onclick = () => { SFX.click(); showOverlay('ovHelp'); };
+$('#helpBack').onclick = () => showOverlay('ovMenu');
+$('#lvBack').onclick = () => goMenu();
+$('#lvCard').onclick = downloadCard;
+$('#endCard').onclick = downloadCard;
+$('#endBack').onclick = openLevels;
+$('#btnHome').onclick = goMenu;
+$('#btnMute').onclick = toggleMute;
+$('#pResume').onclick = () => { hideOverlays(); setState('playing'); };
+$('#pRestart').onclick = () => { hideOverlays(); resetLevel(); setState('playing'); };
+$('#pLevels').onclick = openLevels;
+
+/* =========================================================
+   角色設定頁
+   ========================================================= */
+function drawPreviews() {
+  buildGameFaces();
+  const save = G.mode; G.mode = 'duo';
+  const p1 = faceBase[0] || presetFace(0), p2 = faceBase[1] || p1;
+  const f0 = F.human = p1, f1 = F.ghost = tintGhost(p2);
+  G.mode = save;
+  for (let s = 0; s < 2; s++) {
+    const c = $('#prev' + s), x = c.getContext('2d'); x.clearRect(0, 0, 200, 200);
+    x.save(); x.translate(100, 170); x.scale(3.4, 3.4); x.translate(-11, -30);
+    const ch = { x: 0, y: 0, w: 22, h: s ? 28 : 30, sx: 1, sy: 1, walk: 0, face: 1, bob: performance.now() / 300 };
+    s ? drawGhost(x, ch, f1) : drawHuman(x, ch, f0);
+    x.restore();
+  }
+  $('#acc0').value = players[0].acc; $('#acc1').value = players[1].acc;
+  $('#sameBtn').classList.toggle('on', players[1].type === 'same');
+}
+document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { const [s, i] = b.dataset.pre.split(',').map(Number); players[s] = { ...players[s], type: 'preset', preset: i }; faceBase[s] = presetFace(i); savePlayers(); drawPreviews(); });
+$('#sameBtn').onclick = () => { players[1] = { ...players[1], type: 'same' }; faceBase[1] = null; savePlayers(); drawPreviews(); };
+$('#acc0').onchange = e => { players[0].acc = e.target.value; savePlayers(); drawPreviews(); };
+$('#acc1').onchange = e => { players[1].acc = e.target.value; savePlayers(); drawPreviews(); };
+$('#setupDone').onclick = () => { goMenu(); };
+setInterval(() => { if (!$('#pageSetup').hidden) drawPreviews(); }, 120);
+
+/* =========================================================
+   手勢辨識（MediaPipe Gesture Recognizer，在瀏覽器裡執行）
+   ========================================================= */
+const MP_VER = '0.10.21';
+const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+const GEST_ZH = { None: '沒有手勢', Closed_Fist: '握拳 ✊', Open_Palm: '張開手掌 ✋', Pointing_Up: '食指朝上 ☝', Thumb_Up: '比讚 👍', Thumb_Down: '倒讚 👎', Victory: '比 YA ✌', ILoveYou: '我愛你 🤟' };
+const ZONE = { left: .38, right: .62, up: .36, down: .66 };   // 畫面分區（0～1）
+const HOLD = 8;                                              // 手勢要維持幾個畫面才算數（防誤觸）
+const HS = {
+  starting: false, ready: false, rec: null, video: null, stream: null, lastT: -1,
+  present: false, x: .5, y: .5, lm: null, g: 'None', cnt: 0, stableG: 'None', upPrev: false,
+  edge: { fist: false, palm: false, spirit: false, emo: -1 }, status: '尚未開啟鏡頭', fps: 0, _fc: 0, _ft: 0
+};
+function setHandStatus(t) { HS.status = t; const el = $('#handStatus'); if (el) el.textContent = t; }
+
+async function startHand() {
+  if (HS.ready || HS.starting) return HS.ready;
+  HS.starting = true;
+  try {
+    setHandStatus('正在開啟鏡頭…');
+    HS.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+    HS.video = document.createElement('video'); HS.video.muted = true; HS.video.playsInline = true;
+    HS.video.srcObject = HS.stream; await HS.video.play();
+  } catch (e) {
+    HS.starting = false; setHandStatus('無法開啟鏡頭：請允許瀏覽器使用鏡頭（需要 https 網址或本機檔案）。'); return false;
+  }
+  try {
+    setHandStatus('正在下載手勢辨識模型（第一次會比較久）…');
+    const mp = await import(`${MP_URL}/vision_bundle.mjs`);
+    const vision = await mp.FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
+    const opts = d => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .6, minTrackingConfidence: .5 });
+    try { HS.rec = await mp.GestureRecognizer.createFromOptions(vision, opts('GPU')); }
+    catch (e) { HS.rec = await mp.GestureRecognizer.createFromOptions(vision, opts('CPU')); }
+  } catch (e) {
+    HS.starting = false; setHandStatus('模型載入失敗：請確認有連上網路後再試一次。'); return false;
+  }
+  HS.ready = true; HS.starting = false; setHandStatus('準備好了！把手舉到鏡頭前試試看');
+  requestAnimationFrame(handLoop);
+  return true;
+}
+function stopHand() {
+  if (HS.stream) HS.stream.getTracks().forEach(t => t.stop());
+  HS.stream = null; HS.ready = false; HS.present = false;
+}
+function handLoop(now) {
+  if (!HS.ready) return;
+  const v = HS.video;
+  if (v.readyState >= 2 && v.currentTime !== HS.lastT) {
+    HS.lastT = v.currentTime;
+    try { onHandResult(HS.rec.recognizeForVideo(v, performance.now())); } catch (e) { }
+    HS._fc++; if (now - HS._ft > 1000) { HS.fps = HS._fc; HS._fc = 0; HS._ft = now; }
+  }
+  drawHandPreview();
+  requestAnimationFrame(handLoop);
+}
+// 把辨識結果轉成遊戲用的狀態：手的位置（平滑處理）＋穩定的手勢
+function onHandResult(res) {
+  const lm = res && res.landmarks && res.landmarks[0];
+  if (!lm) { HS.present = false; HS.lm = null; HS.g = 'None'; HS.cnt = 0; HS.stableG = 'None'; return; }
+  HS.present = true; HS.lm = lm;
+  let x = 0, y = 0; for (const i of [0, 5, 9, 13, 17]) { x += lm[i].x; y += lm[i].y; }   // 手掌中心
+  x = 1 - x / 5; y = y / 5;                                                                 // 左右鏡像，跟照鏡子一樣
+  HS.x += (x - HS.x) * .5; HS.y += (y - HS.y) * .5;                                          // 平滑，減少抖動
+  const top = res.gestures && res.gestures[0] && res.gestures[0][0];
+  const g = top && top.score > .55 ? top.categoryName : 'None';
+  if (g === HS.g) HS.cnt++; else { HS.g = g; HS.cnt = 1; }
+  if (HS.cnt >= 3) HS.stableG = g;
+  if (HS.cnt === HOLD) {                                                                    // 維持夠久才觸發一次
+    if (g === 'Closed_Fist') HS.edge.fist = true;
+    else if (g === 'Open_Palm') HS.edge.palm = true;
+    else if (g === 'Victory') HS.edge.spirit = true;
+    else if (g === 'Thumb_Up') HS.edge.emo = 1;
+  }
+}
+// 每一格遊戲更新時，把手的狀態變成跟鍵盤一樣的輸入
+function handInput() {
+  const out = { l: 0, r: 0, u: 0, d: 0, jump: 0, jumpHeld: 0, act: 0, emo: -1, any: 0, spirit: false };
+  if (HS.edge.spirit) { out.spirit = true; HS.edge.spirit = false; }
+  if (HS.edge.emo >= 0) { out.emo = HS.edge.emo; HS.edge.emo = -1; }
+  if (HS.edge.fist) { HS.edge.fist = false; if (!G.ghost.possess) out.act = 1; }
+  if (HS.edge.palm) { HS.edge.palm = false; if (G.ghost.possess) out.act = 1; }
+  if (!HS.present) { HS.upPrev = false; return out; }
+  out.l = HS.x < ZONE.left; out.r = HS.x > ZONE.right;
+  const up = HS.y < ZONE.up || HS.stableG === 'Pointing_Up';
+  out.u = up; out.d = HS.y > ZONE.down;
+  out.jump = up && !HS.upPrev; out.jumpHeld = up; HS.upPrev = up;
+  out.any = out.l || out.r || out.u || out.d;
+  return out;
+}
+const HAND_LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+function drawHandOn(cv) {
+  const x = cv.getContext('2d'), w = cv.width, h = cv.height;
+  x.fillStyle = '#05070f'; x.fillRect(0, 0, w, h);
+  if (HS.video && HS.video.readyState >= 2) { x.save(); x.translate(w, 0); x.scale(-1, 1); x.globalAlpha = .75; x.drawImage(HS.video, 0, 0, w, h); x.restore(); }
+  // 分區線
+  x.fillStyle = 'rgba(120,170,255,.10)'; x.fillRect(0, 0, w * ZONE.left, h); x.fillRect(w * ZONE.right, 0, w * (1 - ZONE.right), h);
+  x.fillStyle = 'rgba(255,220,120,.10)'; x.fillRect(0, 0, w, h * ZONE.up);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.setLineDash([4, 4]); x.lineWidth = 1;
+  for (const k of [ZONE.left, ZONE.right]) { x.beginPath(); x.moveTo(w * k, 0); x.lineTo(w * k, h); x.stroke(); }
+  x.beginPath(); x.moveTo(0, h * ZONE.up); x.lineTo(w, h * ZONE.up); x.stroke(); x.setLineDash([]);
+  x.font = `700 ${Math.round(h / 13)}px ${FONT}`; x.fillStyle = 'rgba(255,255,255,.55)'; x.textAlign = 'center';
+  x.fillText('← 左', w * ZONE.left / 2, h * .58); x.fillText('右 →', w * (1 + ZONE.right) / 2, h * .58); x.fillText('↑ 跳', w / 2, h * ZONE.up / 2 + 5);
+  if (HS.lm) {
+    const P = i => [(1 - HS.lm[i].x) * w, HS.lm[i].y * h];
+    x.strokeStyle = 'rgba(156,196,255,.95)'; x.lineWidth = 2;
+    for (const [a, b] of HAND_LINKS) { const [ax, ay] = P(a), [bx, by] = P(b); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); }
+    x.fillStyle = '#fff'; for (let i = 0; i < 21; i++) { const [px, py] = P(i); x.beginPath(); x.arc(px, py, 2.5, 0, 7); x.fill(); }
+    x.fillStyle = '#ffcf7a'; x.beginPath(); x.arc(HS.x * w, HS.y * h, 6, 0, 7); x.fill();
+  }
+  x.fillStyle = 'rgba(5,8,25,.75)'; x.fillRect(0, h - h / 6, w, h / 6);
+  x.fillStyle = HS.present ? '#cfe2ff' : '#ff9aa8'; x.font = `700 ${Math.round(h / 12)}px ${FONT}`; x.textAlign = 'left';
+  const holdTxt = HS.present && HS.cnt < HOLD && ['Closed_Fist', 'Open_Palm', 'Victory', 'Thumb_Up'].includes(HS.g) ? '…' : '';
+  x.fillText(HS.present ? (GEST_ZH[HS.stableG] || HS.stableG) + holdTxt : '看不到手', 8, h - h / 18);
+  if (G.ghost && G.ghost.possess && HS.present) { x.textAlign = 'right'; x.fillStyle = '#9cc4ff'; x.fillText('附身中', w - 8, h - h / 18); }
+}
+function drawHandPreview() {
+  const small = $('#handCv'), big = $('#handBig');
+  const showSmall = G.ctrl === 'hand' && HS.ready && !$('#pageStage').hidden;
+  small.classList.toggle('show', !!showSmall);
+  if (showSmall) drawHandOn(small);
+  if ($('#ovHand').classList.contains('show')) drawHandOn(big);
+}
+function setCtrl(c) {
+  G.ctrl = c; $('#ctrlKeys').classList.toggle('on', c === 'keys'); $('#ctrlHand').classList.toggle('on', c === 'hand');
+  if (c === 'keys') { $('#handCv').classList.remove('show'); }
+  updateControlsBar();
+}
+$('#ctrlKeys').onclick = () => { SFX.click(); setCtrl('keys'); };
+$('#ctrlHand').onclick = () => { SFX.click(); setCtrl('hand'); showOverlay('ovHand'); drawHandOn($('#handBig')); $('#handStatus').textContent = HS.status; };
+$('#handOn').onclick = () => { SFX.click(); startHand(); };
+$('#handBack').onclick = () => { setCtrl('keys'); showOverlay('ovMenu'); };
+$('#handGo').onclick = async () => {
+  SFX.click();
+  if (!HS.ready) { const ok = await startHand(); if (!ok) return; }
+  openLevels();
+};
+setInterval(() => { if (!HS.ready && $('#ovHand').classList.contains('show')) drawHandOn($('#handBig')); }, 200);
+
+/* =========================================================
+   啟動
+   ========================================================= */
+$('#btnMute').textContent = '音效：' + (muted ? '關' : '開');
+rebuildFaces().then(() => { setMode(G.mode); buildGameFaces(); });
+setMode(G.mode);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
